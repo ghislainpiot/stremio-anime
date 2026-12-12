@@ -12,7 +12,7 @@ const TITLE: &str = "Cloud Post Office";
 
 struct Fixture(Manifest);
 
-pub fn fixture() -> impl Addon<Error = Infallible> {
+pub(super) fn fixture() -> impl Addon<Error = Infallible> {
     let mut catalog = Catalog::new("series", "demo", "Anime");
     catalog.extra = vec![CatalogExtra::new("search"), CatalogExtra::new("skip")];
 

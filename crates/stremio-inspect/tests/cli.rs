@@ -17,12 +17,15 @@ impl Drop for Server {
 }
 
 fn run(args: &[&str]) -> Output {
-    Command::new(BIN).args(args).output().unwrap()
+    Command::new(BIN)
+        .args(args)
+        .output()
+        .expect("run stremio-inspect")
 }
 
-fn success(output: Output) -> Value {
+fn success(output: &Output) -> Value {
     assert!(output.status.success(), "{output:?}");
-    serde_json::from_slice(&output.stdout).unwrap()
+    serde_json::from_slice(&output.stdout).expect("expected JSON on stdout")
 }
 
 #[test]
@@ -51,17 +54,17 @@ fn served_fixture_matches_direct_queries() {
         (&["stream", "series", "demo:1:1:1"], "streams"),
         (&["subtitles", "series", "demo:1:1:1"], "subtitles"),
     ] {
-        let local = success(run(args));
+        let local = success(&run(args));
         assert!(local[field].as_array().is_some_and(|a| !a.is_empty()) || local[field].is_object());
         let output = remote(args);
         let log = String::from_utf8_lossy(&output.stderr);
         assert!(log.contains(&format!("http {} ", args[0])), "{log}");
         assert!(!log.contains("127.0.0.1") && !log.contains("Cloud Post"));
-        assert_eq!(success(output), local);
+        assert_eq!(success(&output), local);
     }
 
     let empty = remote(&["catalog", "series", "demo", "--extra", "skip=1"]);
-    assert_eq!(success(empty), json!({"metas": [], "cacheMaxAge": 0}));
+    assert_eq!(success(&empty), json!({"metas": [], "cacheMaxAge": 0}));
     let missing = remote(&["meta", "series", "demo:private"]);
     assert_eq!(missing.status.code(), Some(1));
     assert!(missing.stdout.is_empty());

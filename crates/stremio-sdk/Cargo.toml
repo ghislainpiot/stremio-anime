@@ -7,6 +7,9 @@ edition.workspace = true
 client = ["dep:reqwest", "dep:serde_json"]
 server = ["dep:axum", "dep:serde_json", "dep:tower-http"]
 
+[lints]
+workspace = true
+
 [dependencies]
 axum = { workspace = true, optional = true }
 form_urlencoded = "1"

@@ -58,6 +58,11 @@ pub enum PathError {
 
 impl Request {
     /// URL parsers normalize dot segments even when the dots are percent-encoded.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`PathError::BadRequest`] if the content type or ID is empty,
+    /// `.`, or `..`.
     pub fn new(content_type: impl Into<String>, id: impl Into<String>) -> Result<Self, PathError> {
         let content_type = content_type.into();
         let id = id.into();

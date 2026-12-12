@@ -89,6 +89,10 @@ it into a typed `Stream`, the SDK rejects unknown fields and multiple sources.
 
 ## Check the workspace
 
+Devenv installs pre-commit hooks for rustfmt and Clippy. The hooks check
+formatting without changing files and treat warnings as errors. To run
+both checks on all tracked files, use `devenv shell -- prek run --all-files`.
+
 ```sh
 devenv shell -- cargo fmt --all -- --check
 devenv shell -- cargo test --workspace --all-features

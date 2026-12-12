@@ -111,6 +111,11 @@ impl Manifest {
 }
 
 /// Run a query in process with the same dispatch rules as the HTTP router.
+///
+/// # Errors
+///
+/// Returns [`HandlerError::NotFound`] if the manifest does not support the
+/// request. Otherwise, returns any error from the handler.
 pub async fn query<A: Addon>(addon: &A, query: Query) -> Result<Reply<'_>, HandlerError<A::Error>> {
     let manifest = addon.manifest();
     let Query::Resource(resource, request) = query else {

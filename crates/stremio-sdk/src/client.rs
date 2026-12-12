@@ -32,6 +32,12 @@ pub enum ClientError {
 impl Client {
     /// Use the supplied timeout and redirect policy. Never send the installation
     /// URL as an automatic Referer header on redirects.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ClientError::InvalidUrl`] unless the URL uses HTTP or HTTPS,
+    /// ends its path with `/manifest.json`, and has no credentials or fragment.
+    /// Returns [`ClientError::Transport`] if the HTTP client cannot be built.
     pub fn new(http: reqwest::ClientBuilder, manifest_url: &str) -> Result<Self, ClientError> {
         let manifest = Url::parse(manifest_url).map_err(|_| ClientError::InvalidUrl)?;
         // URL parsing discards empty userinfo such as "https://@example.org".
@@ -67,6 +73,12 @@ impl Client {
     }
 
     /// Keep all fields in the response. Limit the decoded body to 8 MiB.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the request URL is invalid, the transfer fails,
+    /// or the HTTP status is outside the 2xx range. The response body must
+    /// be a JSON object within the size limit.
     pub async fn query(&self, query: &Query) -> Result<Value, ClientError> {
         let mut response = self
             .http

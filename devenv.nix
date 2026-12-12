@@ -5,6 +5,21 @@
     channel = "stable";
   };
 
+  git-hooks.hooks.rustfmt = {
+    enable = true;
+    args = [ "--check" ];
+  };
+
+  git-hooks.hooks.clippy = {
+    enable = true;
+    files = ''\.rs$|(^|/)(Cargo\.(toml|lock)|clippy\.toml)$'';
+    settings = {
+      allFeatures = true;
+      denyWarnings = true;
+      extraArgs = "--workspace --all-targets";
+    };
+  };
+
   git-hooks.hooks.conventional-commits = {
     enable = true;
     name = "Conventional Commits";

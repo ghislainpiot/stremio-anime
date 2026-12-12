@@ -4,9 +4,10 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json, to_value};
 
 fn wire<T: Serialize + DeserializeOwned>(model: &T, expected: Value) {
-    assert_eq!(to_value(model).unwrap(), expected);
-    let decoded: T = serde_json::from_value(expected.clone()).unwrap();
-    assert_eq!(to_value(decoded).unwrap(), expected);
+    let encoded = to_value(model).unwrap();
+    assert_eq!(encoded, expected);
+    let decoded: T = serde_json::from_value(expected).unwrap();
+    assert_eq!(to_value(decoded).unwrap(), encoded);
 }
 
 #[test]

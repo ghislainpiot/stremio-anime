@@ -52,8 +52,13 @@ impl Addon for TestAddon {
 }
 
 async fn serve(app: Router) -> String {
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let base = format!("http://{}", listener.local_addr().unwrap());
+    let listener = TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind test server");
+    let base = format!(
+        "http://{}",
+        listener.local_addr().expect("get test server address")
+    );
     tokio::spawn(axum::serve(listener, app).into_future());
     base
 }
