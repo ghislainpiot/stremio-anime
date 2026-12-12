@@ -87,6 +87,65 @@ The SDK has two independent Cargo features. Both are off by default.
 Keep remote JSON as returned to inspect third-party fields. If you decode
 it into a typed `Stream`, the SDK rejects unknown fields and multiple sources.
 
+## Choose files for debrid playback
+
+Create one [debrid client](crates/debrid/src/lib.rs) per provider account
+with `Client::new(provider, token, budget)`. Clone it to share the connection
+pool and submissions. Run the client in Tokio. The budget applies to each
+operation, including lock waits, read retries and polling.
+
+1. Parse a magnet with `value.parse::<debrid::Magnet>()`. Use
+   `client.cache(magnet.hash()).await` for a read-only check. TorBox supports
+   the check. Real-Debrid returns `Cache::Unsupported`. A miss or a failed
+   check does not start a download.
+2. Call `client.submit(magnet).await` only when you intend to add a transfer.
+   Keep the handle. Call `transfer.inspect().await` once or `transfer.wait().await`
+   to poll until the provider needs a choice or has files available.
+   If all callers disconnect, the client retains the completed submission
+   for the next caller. A queued TorBox transfer stays pending until the
+   account lists an active torrent with the same hash. Multiple matches
+   return `Conflict`. Keep the handle and retry inspection after a timeout.
+3. Pass the state, target and a route registration function to
+   [`anime_playback::streams`](crates/anime-playback/src/lib.rs).
+   Use `Target::AllVideos`, `Target::Path` or `Target::SubsPleaseEpisode`.
+   An exact path takes priority even if that file is unavailable. The
+   chooser rejects duplicate normalized paths before it registers routes.
+   Each eligible match gets a stream labeled with its path. Store the transfer and
+   file ID together behind an opaque playback URL. The add-on owns the route.
+4. For `State::NeedsSelection`, call `transfer.select(&ids).await` with the
+   exact files to download. Use one ID to download only the chosen episode.
+   TorBox skips this step. If the result is pending, wait again.
+5. For `State::Available`, check `file.can_link()` and request one playback
+   URL with `transfer.link(file.id()).await`. This rechecks the file identity
+   and blocks a file if TorBox flags it as infected.
+   Treat the URL as private and temporary.
+
+Real-Debrid accepts multiple download IDs. Its restricted links do not
+identify individual files. The client returns `UnverifiedMapping` unless
+one selected file corresponds to one link. Use single-file selection for
+Real-Debrid playback.
+
+### Diagnose a transfer
+
+Configure a `tracing` subscriber in the application. At INFO, look for
+`event=debrid.operation`. For a stalled transfer, check `pending`, `polls`
+and `elapsed_ms`. For a failure, check `phase`, `kind`, `http_status` and
+`retry_after_ms`. Enable `debrid=debug` to match attempts by `request_id`.
+The client omits provider text, file names, tokens and URLs.
+
+For a submission, check `submission` to see if the caller started a write
+(`created`), waited for one (`joined`), received an existing transfer
+(`reused`) or hit an uncertain prior write (`blocked`). Only the caller
+that started the write counts the HTTP attempt. A plan restriction
+(`PlanRestricted`) and an active download limit (`ActiveLimit`) require
+different action from an authentication failure or a rate limit.
+
+If `outcome_unknown` is true, check the account before another write.
+The client blocks a repeat submission for that hash after an uncertain
+write. For file selection, repeat the same choice to check the provider
+state without another write. These safeguards apply to clones of the
+same client and do not persist across restarts.
+
 ## Check the workspace
 
 Devenv installs pre-commit hooks for rustfmt and Clippy. The hooks check

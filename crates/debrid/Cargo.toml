@@ -1,0 +1,26 @@
+[package]
+name = "debrid"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+data-encoding = "2"
+httpdate = "1"
+reqwest = { workspace = true, features = ["form", "multipart", "query"] }
+serde = { version = "1", features = ["derive"] }
+serde_json.workspace = true
+thiserror = "2"
+tokio = { workspace = true, features = ["sync", "time"] }
+tracing = "0.1"
+
+[dev-dependencies]
+axum.workspace = true
+proptest = "1"
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber = { version = "0.3", features = ["json"] }
+
+[features]
+fixtures = []
