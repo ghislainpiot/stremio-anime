@@ -24,12 +24,19 @@ impl FromStr for InfoHash {
     }
 }
 
+impl From<[u8; 20]> for InfoHash {
+    fn from(value: [u8; 20]) -> Self {
+        Self(value)
+    }
+}
+
 impl InfoHash {
     pub(crate) fn hex(self) -> String {
         HEXLOWER.encode(&self.0)
     }
 }
 
+#[derive(Clone)]
 pub struct Magnet {
     pub(crate) url: Url,
     hash: InfoHash,

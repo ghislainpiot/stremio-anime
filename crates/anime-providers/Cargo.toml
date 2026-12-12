@@ -1,0 +1,28 @@
+[package]
+name = "anime-providers"
+version = "0.1.0"
+edition.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+debrid = { path = "../debrid" }
+httpdate = "1"
+moka = { version = "0.12", features = ["future"] }
+reqwest.workspace = true
+scraper = "0.24"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json.workspace = true
+tempfile = "3"
+thiserror = "2"
+tokio = { workspace = true, features = ["sync", "time"] }
+bendy = "0.6"
+sha1 = "0.11"
+tracing = "0.1"
+
+[dev-dependencies]
+axum.workspace = true
+proptest = "1"
+tokio = { workspace = true, features = ["test-util"] }
+tracing-subscriber = { version = "0.3", features = ["json"] }

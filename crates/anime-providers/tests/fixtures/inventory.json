@@ -1,0 +1,34 @@
+{
+  "batch": {
+    "Sousou no Frieren - 01-28": {
+      "show": "Sousou no Frieren",
+      "episode": "01-28",
+      "downloads": [{"res": "1080", "magnet": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789"}]
+    }
+  },
+  "episode": {
+    "Sousou no Frieren - 02 v2": {
+      "show": "Sousou no Frieren",
+      "episode": "02",
+      "release_date": "Wed, 27 May 2026 17:36:01 +0000",
+      "downloads": [
+        {"res": "720", "magnet": "magnet:?xt=urn:btih:RG4AGGQUMB4MGRUYN745JBZDJAOFWMNY&dn=%5BSubsPlease%5D%20Frieren", "torrent": "https://nyaa.si/view/1/torrent"},
+        {"res": "2160", "magnet": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789&tr=udp%3A%2F%2Ftracker.example%3A80"}
+      ]
+    },
+    "Sousou no Frieren - 01": {
+      "show": "Sousou no Frieren",
+      "episode": "01",
+      "downloads": [
+        {"res": "480", "magnet": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789"},
+        {"res": "720", "magnet": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789"},
+        {"res": "1080", "magnet": "magnet:?xt=urn:btih:0123456789012345678901234567890123456789"}
+      ]
+    },
+    "Sousou no Frieren - 02": {
+      "show": "Sousou no Frieren",
+      "episode": "02",
+      "downloads": []
+    }
+  }
+}

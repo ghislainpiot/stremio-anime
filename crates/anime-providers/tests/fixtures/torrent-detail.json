@@ -1,0 +1,37 @@
+{
+  "id": 42,
+  "title": "Example season batch",
+  "magnet_uri": "magnet:?xt=urn:btih:0000000000000000000000000000000000000000&dn=Example",
+  "info_hash": "0000000000000000000000000000000000000000",
+  "torrent_url": "https://storage.animetosho.net/example.torrent",
+  "anidb_aid": 17617,
+  "anidb_eid": null,
+  "num_files": 3,
+  "total_size": 1200,
+  "seeders": 9,
+  "is_batch": true,
+  "deleted": false,
+  "files": [
+    {
+      "filename": "Example S01E01.mkv",
+      "attachments": [
+        {"type": "subtitle", "info": {"language": "English", "language_code": "eng", "forced": false}},
+        {"type": "subtitle", "info": {"language": "English (Signs & Songs)", "language_code": "eng", "forced": true}},
+        {"type": "subtitle", "info": {"language": "English", "language_code": "eng", "forced": true}}
+      ],
+      "info": {
+        "mediainfo": "General\nLanguage : English\n\nAudio #1\nLanguage : Japanese\n\nAudio #2\nLanguage : English\n\nText #1\nLanguage : French\n"
+      }
+    },
+    {
+      "filename": "Example S01E01.en.ass",
+      "attachments": [],
+      "info": {"mediainfo": "Text #1\nLanguage : English\n"}
+    },
+    {
+      "filename": "Commentary track.mkv",
+      "attachments": [],
+      "info": {"mediainfo": "Audio #1\nLanguage : English\nTitle : Commentary\n\nText #1\nLanguage : Japanese\n"}
+    }
+  ]
+}

@@ -15,5 +15,6 @@ Keep this component list current.
 - `sdk` covers the Stremio protocol, handlers, and HTTP adapters.
 - `inspect` covers the inspection CLI, fixture add-on, and end-to-end checks.
 - `debrid` covers the account client, provider adapters, and diagnostics.
+- `providers` covers anime catalogs, release feeds and verified file inventories.
 - `playback` covers anime file matching and Stremio stream choices.
 - `decisions` covers model choices, structured output, and live model checks.
