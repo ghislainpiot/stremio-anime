@@ -16,3 +16,4 @@ Keep this component list current.
 - `inspect` covers the inspection CLI, fixture add-on, and end-to-end checks.
 - `debrid` covers the account client, provider adapters, and diagnostics.
 - `playback` covers anime file matching and Stremio stream choices.
+- `decisions` covers model choices, structured output, and live model checks.

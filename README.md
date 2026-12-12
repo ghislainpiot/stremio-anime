@@ -146,6 +146,46 @@ write. For file selection, repeat the same choice to check the provider
 state without another write. These safeguards apply to clones of the
 same client and do not persist across restarts.
 
+## Ask a model
+
+Use the [decisions client](crates/decisions/src/lib.rs) in Tokio. Create it
+once with an OpenRouter key and a per-call timeout. Clones share connections.
+Keep the instructions separate from the evidence. Send only data that the
+provider can receive.
+
+- For a choice, pass 1–16 pairs of candidate references and descriptions to
+  `Question::new`. Call `client.choose(model, question).await` with
+  `Model::Decisions(name)` or `Model::Chat(ChatModel(name))`. A pick borrows
+  the original candidate. Only its temporary label and description go to
+  the model. `NoMatch` means all candidates conflict with the evidence.
+  `Uncertain` means the evidence is insufficient. A refusal returns an error.
+- For a record, call `client.structured::<Record>(ChatModel(name), task, text).await`.
+  Derive `serde::Deserialize` and `schemars::JsonSchema` on the record.
+  Use `#[serde(deny_unknown_fields)]` and required fields. The model must
+  support the generated strict schema. The [example](crates/decisions/examples/live.rs)
+  shows how to require a key and accept a null value.
+
+Only a native decision can supply the selected option's probability. It can
+be absent. Apply your own acceptance rules before you act on a suggestion.
+The client makes no playback or debrid calls.
+
+Each call sends at most one request. The limits are 64 KiB for the JSON
+request, 256 KiB for the decoded response and 512 output tokens for chat.
+The caller controls concurrency and retries. Cancellation stops local work.
+A submitted request can still incur a charge.
+
+### Check live models
+
+Set `OPENROUTER_API_KEY` in the environment. The following example sends
+nine billable requests with fictional titles. It checks both candidate
+orders, an absent season, an unknown season and one typed extraction.
+It exits with an error if any result differs from the expected answer.
+
+```sh
+devenv shell -- cargo build -p decisions --example live
+DECISION_MODEL=typesafe/jev-1.14 CHAT_MODEL=openai/gpt-4.1-mini target/debug/examples/live
+```
+
 ## Check the workspace
 
 Devenv installs pre-commit hooks for rustfmt and Clippy. The hooks check
