@@ -1,0 +1,99 @@
+# Stremio Anime
+
+Use the Rust SDK to write a Stremio add-on. Use `stremio-inspect` to query
+the included fixture or a running HTTP add-on.
+
+## Inspect the fixture
+
+From the repository root, run these commands. The first build can take a
+few minutes. Devenv supplies stable Rust, Cargo, rustfmt, and Clippy.
+
+```sh
+devenv shell -- cargo run -- manifest
+devenv shell -- cargo run -- catalog series demo --extra 'search=Cloud Post' --extra skip=0
+devenv shell -- cargo run -- meta series demo:1
+devenv shell -- cargo run -- stream series demo:1:1:1
+devenv shell -- cargo run -- subtitles series demo:1:1:1
+```
+
+These commands call the fixture in process. No server or account is
+necessary. The fixture has one fictional series, *Cloud Post Office*.
+Its media and subtitle URLs are placeholders. They do not support playback.
+
+## Serve and query an add-on
+
+Start the fixture in one terminal. The server prints its manifest URL to
+stderr. Use `--bind 127.0.0.1:0` to let the system select a free port.
+
+```sh
+devenv shell -- cargo run -- serve
+```
+
+In another terminal, use the same query commands with `--url`.
+
+```sh
+devenv shell -- cargo run -- --url http://127.0.0.1:7000/manifest.json --verbose meta series demo:1
+```
+
+For another add-on, use its full HTTP or HTTPS manifest URL. Query its
+manifest first to find its catalog IDs and content types. For example, these
+commands contact Cinemeta.
+
+```sh
+devenv shell -- cargo run -- --url https://v3-cinemeta.strem.io/manifest.json manifest
+devenv shell -- cargo run -- --url https://v3-cinemeta.strem.io/manifest.json meta movie tt0245429
+```
+
+For private URLs, run `devenv shell -- cargo build -p stremio-inspect` once.
+Then run `target/debug/stremio-inspect` directly. Cargo can print the full
+command to stderr. Shell history and process listings can also contain
+command arguments.
+
+Pass IDs and extra values as plain text. Repeat `--extra KEY=VALUE` to send
+several values. Each key must have a name. Values can be empty.
+The client preserves the installation path and URL query
+parameters. It reads up to 8 MiB of decoded JSON per response. The CLI
+sets a 30-second timeout.
+
+Each successful query writes one JSON object to stdout. Remote responses
+keep fields that the SDK does not model. Treat the output as private if
+it contains access tokens or signed links. The CLI does not open media links.
+Use `--verbose` to send the transport, resource, and elapsed time to stderr.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | The query succeeded. A result list can be empty. |
+| 1 | A handler, network request, or response failed, or the item was missing. |
+| 2 | The command arguments or manifest URL were invalid. |
+
+## Use the SDK
+
+Implement [`Addon`](crates/stremio-sdk/src/addon.rs) with the handlers that
+your manifest advertises. See the [fixture](crates/stremio-inspect/src/fixture.rs)
+for a complete example.
+The SDK has two independent Cargo features. Both are off by default.
+
+- Call `stremio_sdk::query(&addon, request).await` for in-process queries.
+  The SDK checks the manifest before it calls a handler. Declare all catalog
+  extra names and mark required ones. For other resources, the first
+  declaration of each resource sets its type and ID filters.
+- Enable `server` to mount `stremio_sdk::server::router(addon)` in Axum.
+  Your application owns the listener and shutdown.
+- Enable `client` to construct `stremio_sdk::client::Client` with a
+  `reqwest::ClientBuilder` and a manifest URL. The SDK disables automatic
+  `Referer` headers so redirects do not forward the installation URL.
+  Reuse the client for each call to `client.query(&request).await`.
+
+Keep remote JSON as returned to inspect third-party fields. If you decode
+it into a typed `Stream`, the SDK rejects unknown fields and multiple sources.
+
+## Check the workspace
+
+```sh
+devenv shell -- cargo fmt --all -- --check
+devenv shell -- cargo test --workspace --all-features
+devenv shell -- cargo clippy --workspace --all-features --all-targets -- -D warnings
+```
+
+The tests use local fixtures and loopback HTTP. They do not depend on live
+catalog data.

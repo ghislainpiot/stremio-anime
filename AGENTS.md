@@ -10,4 +10,7 @@ Commit titles with a component. For example, `chore(dev): update devenv`.
 
 Keep this component list current.
 
-- `dev` covers the development environment, Git hooks, and setup instructions.
+- `dev` covers the Cargo workspace, development environment, Git hooks, and
+  setup instructions.
+- `sdk` covers the Stremio protocol, handlers, and HTTP adapters.
+- `inspect` covers the inspection CLI, fixture add-on, and end-to-end checks.

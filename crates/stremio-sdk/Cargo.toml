@@ -1,0 +1,23 @@
+[package]
+name = "stremio-sdk"
+version = "0.1.0"
+edition.workspace = true
+
+[features]
+client = ["dep:reqwest", "dep:serde_json"]
+server = ["dep:axum", "dep:serde_json", "dep:tower-http"]
+
+[dependencies]
+axum = { workspace = true, optional = true }
+form_urlencoded = "1"
+percent-encoding = "2"
+reqwest = { workspace = true, optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { workspace = true, optional = true }
+thiserror = "2"
+tower-http = { version = "0.6", optional = true, features = ["cors"] }
+
+[dev-dependencies]
+proptest = "1"
+serde_json.workspace = true
+tokio.workspace = true
