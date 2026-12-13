@@ -29,6 +29,35 @@ pub enum Provider {
     RealDebrid,
 }
 
+impl Provider {
+    pub fn supports_lookup(self) -> bool {
+        matches!(self, Self::TorBox)
+    }
+
+    pub fn supports_cached_only(self) -> bool {
+        matches!(self, Self::TorBox)
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubmitPolicy {
+    CachedOnly,
+    AllowDownload,
+}
+
+/// One live generation of an account transfer. This cannot authorize a file.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct TransferRef(u64);
+
+pub enum Known {
+    Absent,
+    Running,
+    Active(Transfer),
+    Uncertain,
+}
+
+pub const MAX_BATCH: usize = 16;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cache {
     Hit,
@@ -183,10 +212,7 @@ enum SelectionState {
 
 enum TransferId {
     Active(String),
-    Queued {
-        hash: InfoHash,
-        promoted: OnceLock<String>,
-    },
+    Queued { promoted: OnceLock<String> },
 }
 
 impl TransferId {
@@ -201,6 +227,7 @@ impl TransferId {
 struct Inner {
     account: Arc<Account>,
     id: TransferId,
+    hash: InfoHash,
     scope: u64,
     selection: Mutex<SelectionState>,
 }
@@ -223,7 +250,8 @@ impl Client {
         let mut client = Self::with_builder(
             provider,
             "fixture".into(),
-            Duration::from_secs(5),
+            // One poll is sufficient to exercise pending responses in fixture servers.
+            Duration::from_secs(2),
             ClientBuilder::new().no_proxy(),
         )?;
         Arc::get_mut(&mut client.account)
@@ -286,15 +314,61 @@ impl Client {
     /// # Errors
     /// Returns provider or transport failures separately from a miss.
     pub async fn cache(&self, hash: InfoHash) -> Result<Cache> {
+        if !self.provider().supports_lookup() {
+            return Ok(Cache::Unsupported);
+        }
+        Ok(if self.cache_batch(&[hash]).await?.contains(&hash) {
+            Cache::Hit
+        } else {
+            Cache::Miss
+        })
+    }
+
+    /// Return all hits in one read. Only a successful response proves a miss.
+    ///
+    /// # Errors
+    /// Reject unsupported lookups, empty or oversized batches and invalid replies.
+    pub async fn cache_batch(&self, hashes: &[InfoHash]) -> Result<HashSet<InfoHash>> {
         let mut call = self.account.call(Phase::Cache);
-        let result = self.account.cache(&mut call, hash).await;
-        let label = match result {
-            Ok(Cache::Hit) => "hit",
-            Ok(Cache::Miss) => "miss",
-            Ok(Cache::Unsupported) => "unsupported",
+        call.retries = 0;
+        let result = self.account.cache(&mut call, hashes).await;
+        let label = match &result {
+            Ok(hits) if hits.is_empty() => "miss",
+            Ok(hits) if hits.len() == hashes.len() => "hit",
+            Ok(_) => "mixed",
             Err(_) => "failed",
         };
         call.finish(result, label)
+    }
+
+    /// Inspect the ledger without claiming a cancelled caller's result.
+    pub async fn known(&self, hash: InfoHash) -> Known {
+        match self.submissions.lock().await.get(&hash) {
+            Some(Submission::Running(_)) => Known::Running,
+            Some(Submission::Uncertain(_)) => Known::Uncertain,
+            Some(Submission::Retained(t)) => Known::Active(t.clone()),
+            Some(Submission::Active(w)) => w
+                .upgrade()
+                .map_or(Known::Absent, |t| Known::Active(Transfer(t))),
+            None => Known::Absent,
+        }
+    }
+
+    /// Claim only this generation. A missing handle never starts a new submission.
+    pub async fn resume(&self, hash: InfoHash, expected: TransferRef) -> Option<Transfer> {
+        let mut map = self.submissions.lock().await;
+        let t = match map.get(&hash)? {
+            Submission::Retained(t) => t.clone(),
+            Submission::Active(w) => Transfer(w.upgrade()?),
+            _ => return None,
+        };
+        if t.reference() != expected {
+            return None;
+        }
+        if t.0.id.active().is_some() {
+            map.insert(hash, Submission::Active(Arc::downgrade(&t.0)));
+        }
+        Some(t)
     }
 
     /// Share a submission while it runs or its handle is alive.
@@ -303,8 +377,16 @@ impl Client {
     /// # Errors
     /// Returns a provider error or an uncertain write outcome. Do not replay uncertain writes.
     pub async fn submit(&self, magnet: Magnet) -> Result<Transfer> {
+        self.submit_with(magnet, SubmitPolicy::AllowDownload).await
+    }
+
+    /// Apply the policy to a new write only. All callers share the same hash ledger.
+    ///
+    /// # Errors
+    /// A refused cached-only write never falls back to a download.
+    pub async fn submit_with(&self, magnet: Magnet, policy: SubmitPolicy) -> Result<Transfer> {
         let mut call = self.account.call(Phase::Submit);
-        let result = self.submit_once(magnet, &mut call).await;
+        let result = self.submit_once(magnet, policy, &mut call).await;
         let outcome = if result.as_ref().is_ok_and(|t| t.0.id.active().is_none()) {
             "queued"
         } else {
@@ -313,7 +395,12 @@ impl Client {
         call.finish(result, outcome)
     }
 
-    async fn submit_once(&self, magnet: Magnet, call: &mut Call) -> Result<Transfer> {
+    async fn submit_once(
+        &self,
+        magnet: Magnet,
+        policy: SubmitPolicy,
+        call: &mut Call,
+    ) -> Result<Transfer> {
         let hash = magnet.hash();
         let mut map = timeout_at(call.deadline, self.submissions.lock())
             .await
@@ -351,7 +438,7 @@ impl Client {
                 map.insert(hash, Submission::Running(rx.clone()));
                 tokio::spawn(
                     self.clone()
-                        .submit_worker(magnet, call.clone(), tx)
+                        .submit_worker(magnet, policy, call.clone(), tx)
                         .in_current_span(),
                 );
                 (rx, true)
@@ -382,13 +469,19 @@ impl Client {
         Ok(transfer)
     }
 
-    async fn submit_worker(self, magnet: Magnet, mut call: Call, tx: watch::Sender<Completion>) {
+    async fn submit_worker(
+        self,
+        magnet: Magnet,
+        policy: SubmitPolicy,
+        mut call: Call,
+        tx: watch::Sender<Completion>,
+    ) {
         let hash = magnet.hash();
         let result = self
             .account
-            .create(&mut call, &magnet)
+            .create(&mut call, &magnet, policy)
             .await
-            .map(|id| Transfer::new(self.account.clone(), id));
+            .map(|id| Transfer::new(self.account.clone(), id, hash));
         let mut map = self.submissions.lock().await;
         match &result {
             Ok(t) => {
@@ -406,12 +499,13 @@ impl Client {
 }
 
 impl Transfer {
-    fn new(account: Arc<Account>, id: TransferId) -> Self {
+    fn new(account: Arc<Account>, id: TransferId, hash: InfoHash) -> Self {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(1);
         Self(Arc::new(Inner {
             account,
             id,
+            hash,
             scope: NEXT.fetch_add(1, Ordering::Relaxed),
             selection: Mutex::default(),
         }))
@@ -419,6 +513,32 @@ impl Transfer {
 
     pub fn provider(&self) -> Provider {
         self.0.account.provider
+    }
+
+    pub fn reference(&self) -> TransferRef {
+        TransferRef(self.0.scope)
+    }
+
+    /// A lost acknowledgement or a concurrent selection must be reconciled first.
+    pub fn can_select(&self) -> bool {
+        self.0
+            .selection
+            .try_lock()
+            .is_ok_and(|s| matches!(*s, SelectionState::Unselected))
+    }
+
+    /// Check a known ID once. Do not scan the account to promote a queued transfer.
+    ///
+    /// # Errors
+    /// Returns transport, protocol or terminal transfer errors without retrying.
+    pub async fn inspect_once(&self) -> Result<State> {
+        if self.0.id.active().is_none() {
+            return Ok(State::Pending(Pending::Queued));
+        }
+        let mut call = self.0.account.call(Phase::Inspect);
+        call.retries = 0;
+        let result = self.0.snapshot(&mut call).await.map(|s| s.state());
+        call.finish_state(result)
     }
 
     /// Read the current state without changing the download.
@@ -431,8 +551,10 @@ impl Transfer {
 
     /// Poll until files are available, input is required, or the client budget expires.
     ///
+    /// Return the last pending phase when there is no time for another poll.
+    ///
     /// # Errors
-    /// Returns inspection errors or a deadline error.
+    /// An incomplete HTTP read is an inspection error.
     pub async fn wait(&self) -> Result<State> {
         self.observe(true).await
     }
@@ -444,14 +566,15 @@ impl Transfer {
                 Ok(snapshot) => match snapshot.state() {
                     State::Pending(reason) => {
                         call.pending = Some(reason);
-                        if !wait {
+                        let interval = Duration::from_secs(2);
+                        if !wait
+                            || call.deadline.saturating_duration_since(Instant::now()) <= interval
+                        {
                             break Ok(State::Pending(reason));
                         }
-                        if timeout_at(call.deadline, sleep(Duration::from_secs(2)))
-                            .await
-                            .is_err()
-                        {
-                            break Err(Error::new(Phase::Inspect, Kind::Deadline));
+                        sleep(interval).await;
+                        if Instant::now() >= call.deadline {
+                            break Ok(State::Pending(reason));
                         }
                     }
                     state => break Ok(state),

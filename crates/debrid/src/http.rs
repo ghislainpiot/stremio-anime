@@ -15,7 +15,7 @@ use crate::{Provider, State};
 const MAX_BODY: usize = 8 * 1024 * 1024;
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Phase {
     Configure,
     Cache,
@@ -27,6 +27,7 @@ pub enum Phase {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
+    NotCached,
     Configuration,
     Authentication,
     AccessDenied,
@@ -61,7 +62,7 @@ pub struct Error {
 }
 
 impl Error {
-    pub(crate) fn new(phase: Phase, kind: Kind) -> Self {
+    pub fn new(phase: Phase, kind: Kind) -> Self {
         Self {
             phase,
             kind,
@@ -84,6 +85,7 @@ pub(crate) struct Call {
     start: Instant,
     pub deadline: Instant,
     pub attempts: u32,
+    pub retries: u8,
     pub submission: Option<&'static str>,
     pub polls: u32,
     pub pending: Option<crate::Pending>,
@@ -153,6 +155,7 @@ impl Call {
             start,
             deadline: start.checked_add(budget).unwrap_or(start),
             attempts: 0,
+            retries: 2,
             submission: None,
             polls: 0,
             pending: None,
@@ -165,7 +168,7 @@ impl Call {
         request: RequestBuilder,
     ) -> Result<T> {
         let read = matches!(phase, Phase::Cache | Phase::Inspect);
-        let mut remaining = 2;
+        let mut remaining = self.retries;
         let mut original = Some(request);
         loop {
             if Instant::now() >= self.deadline {
@@ -173,7 +176,7 @@ impl Call {
             }
             self.attempts += 1;
             let request = original.take().ok_or(Error::new(phase, Kind::Malformed))?;
-            if read {
+            if read && remaining > 0 {
                 original = request.try_clone();
             }
             let started = Instant::now();
@@ -271,6 +274,7 @@ async fn exchange<T: DeserializeOwned>(
             (_, Some("RATE_LIMIT_EXCEEDED")) => Some("RATE_LIMIT_EXCEEDED"),
             (_, Some("PLAN_RESTRICTED_FEATURE")) => Some("PLAN_RESTRICTED_FEATURE"),
             (_, Some("ACTIVE_LIMIT")) => Some("ACTIVE_LIMIT"),
+            (_, Some("DOWNLOAD_NOT_CACHED")) => Some("DOWNLOAD_NOT_CACHED"),
             (_, Some("DOWNLOAD_NOT_FOUND")) => Some("DOWNLOAD_NOT_FOUND"),
             _ => None,
         };
@@ -297,7 +301,10 @@ async fn exchange<T: DeserializeOwned>(
         Provider::RealDebrid => body.ok_or(error)?,
         Provider::TorBox => {
             let mut body = body.ok_or(error)?;
-            if body["success"] != true || body["data"].is_null() {
+            if body["success"] != true
+                || body["data"].is_null()
+                || (phase == Phase::Cache && (status.as_u16() != 200 || !body["error"].is_null()))
+            {
                 return Err(error);
             }
             body["data"].take()

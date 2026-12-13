@@ -8,8 +8,8 @@ use serde::Deserialize;
 use tokio::time::timeout_at;
 
 use crate::{
-    Access, Account, Cache, DownloadUrl, Error, File, FileId, InfoHash, Inner, Kind, Magnet,
-    Pending, Phase, Provider, Selection, SelectionState, State, TransferId,
+    Access, Account, DownloadUrl, Error, File, FileId, InfoHash, Inner, Kind, MAX_BATCH, Magnet,
+    Pending, Phase, Provider, Selection, SelectionState, State, SubmitPolicy, TransferId,
     http::{Call, Result},
 };
 
@@ -38,36 +38,48 @@ struct Unrestricted {
 }
 
 impl Account {
-    pub(super) async fn cache(&self, call: &mut Call, hash: InfoHash) -> Result<Cache> {
-        if self.provider == Provider::RealDebrid {
-            return Ok(Cache::Unsupported);
+    pub(super) async fn cache(
+        &self,
+        call: &mut Call,
+        hashes: &[InfoHash],
+    ) -> Result<HashSet<InfoHash>> {
+        if !self.provider.supports_lookup() {
+            return Err(Error::new(Phase::Cache, Kind::Unsupported));
         }
-        let hex = hash.hex();
-        let request = self
+        if hashes.is_empty() || hashes.len() > MAX_BATCH {
+            return Err(Error::new(Phase::Cache, Kind::Configuration));
+        }
+        let mut request = self
             .http
             .get(format!("{}/checkcached", self.base))
             .bearer_auth(&self.token)
-            .query(&[
-                ("hash", hex.as_str()),
-                ("format", "object"),
-                ("list_files", "false"),
-            ]);
+            .query(&[("format", "object"), ("list_files", "false")]);
+        for hash in hashes {
+            request = request.query(&[("hash", hash.hex())]);
+        }
         let cached: HashMap<String, Cached> = call.send(Phase::Cache, request).await?;
-        if cached.is_empty() {
-            return Ok(Cache::Miss);
+        let invalid = Error::new(Phase::Cache, Kind::Malformed);
+        let mut hits = HashSet::new();
+        for (key, item) in cached {
+            let hash = key.parse().map_err(|_| invalid)?;
+            if !hashes.contains(&hash) || item.hash.parse().ok() != Some(hash) || !hits.insert(hash)
+            {
+                return Err(invalid);
+            }
         }
-        if cached.len() == 1
-            && cached.iter().all(|(key, item)| {
-                key.eq_ignore_ascii_case(&hex) && item.hash.eq_ignore_ascii_case(&hex)
-            })
-        {
-            Ok(Cache::Hit)
-        } else {
-            Err(Error::new(Phase::Cache, Kind::Malformed))
-        }
+        Ok(hits)
     }
 
-    pub(super) async fn create(&self, call: &mut Call, magnet: &Magnet) -> Result<TransferId> {
+    pub(super) async fn create(
+        &self,
+        call: &mut Call,
+        magnet: &Magnet,
+        policy: SubmitPolicy,
+    ) -> Result<TransferId> {
+        let guarded = policy == SubmitPolicy::CachedOnly;
+        if guarded && !self.provider.supports_cached_only() {
+            return Err(Error::new(Phase::Submit, Kind::Unsupported));
+        }
         match self.provider {
             Provider::RealDebrid => {
                 let request = self
@@ -94,13 +106,21 @@ impl Account {
                     .multipart(
                         Form::new()
                             .text("magnet", magnet.url.to_string())
-                            .text("add_only_if_cached", "false"),
+                            .text("add_only_if_cached", guarded.to_string()),
                     );
-                let created: TorBoxCreated = call.send(Phase::Submit, request).await?;
+                let created: TorBoxCreated =
+                    call.send(Phase::Submit, request).await.map_err(|mut e| {
+                        if guarded
+                            && e.http_status == Some(404)
+                            && e.api_code == Some("DOWNLOAD_NOT_CACHED")
+                        {
+                            e.kind = Kind::NotCached;
+                        }
+                        e
+                    })?;
                 match (created.torrent_id, created.queued_id) {
                     (Some(id), None) => Ok(TransferId::Active(id.to_string())),
                     (None, Some(_)) => Ok(TransferId::Queued {
-                        hash: magnet.hash(),
                         promoted: Default::default(),
                     }),
                     _ => Err(Error::new(Phase::Submit, Kind::OutcomeUnknown)),
@@ -112,6 +132,7 @@ impl Account {
 
 #[derive(Deserialize)]
 struct RdInfo {
+    hash: Option<String>,
     id: Option<String>,
     status: String,
     #[serde(default)]
@@ -195,13 +216,13 @@ impl Inner {
     // Queue IDs and torrent IDs are separate namespaces. Only bind a queued
     // submission to a unique active transfer for the same account and hash.
     async fn resolve_id(&self, call: &mut Call) -> Result<Option<&str>> {
-        let TransferId::Queued { hash, promoted } = &self.id else {
+        let TransferId::Queued { promoted } = &self.id else {
             return Ok(self.id.active());
         };
         if let Some(id) = promoted.get() {
             return Ok(Some(id));
         }
-        let hex = hash.hex();
+        let hex = self.hash.hex();
         let mut found = None;
         let mut offset = 0;
         const PAGE: usize = 100;
@@ -266,6 +287,11 @@ impl Inner {
                 if info.id.as_deref().is_some_and(|actual| actual != id) {
                     return Err(inspect_error(Kind::Malformed));
                 }
+                if let Some(hash) = info.hash
+                    && hash.parse().ok() != Some(self.hash)
+                {
+                    return Err(inspect_error(Kind::Conflict));
+                }
                 let stage = match info.status.as_str() {
                     "magnet_conversion" => Stage::Pending(Pending::Metadata),
                     "waiting_files_selection" => Stage::NeedsSelection,
@@ -306,11 +332,11 @@ impl Inner {
                 if info.id.is_some_and(|actual| actual.to_string() != id) {
                     return Err(inspect_error(Kind::Malformed));
                 }
-                if let TransferId::Queued { hash, .. } = &self.id
-                    && !info
-                        .hash
-                        .as_ref()
-                        .is_some_and(|actual| actual.eq_ignore_ascii_case(&hash.hex()))
+                if info
+                    .hash
+                    .as_ref()
+                    .is_some_and(|hash| hash.parse().ok() != Some(self.hash))
+                    || (info.hash.is_none() && matches!(self.id, TransferId::Queued { .. }))
                 {
                     return Err(inspect_error(Kind::Conflict));
                 }

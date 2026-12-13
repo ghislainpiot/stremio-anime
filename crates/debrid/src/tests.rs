@@ -157,7 +157,11 @@ async fn selection_is_explicit_scoped_and_serialized() {
     assert_eq!(files.len(), 3);
     assert_eq!(files[2].bytes(), Some(20));
     let one = [files[1].id().clone()];
-    let other = Transfer::new(client.account, TransferId::Active("R2".into()));
+    let other = Transfer::new(
+        client.account,
+        TransferId::Active("R2".into()),
+        magnet().hash(),
+    );
     assert!(matches!(
         other.select(&one).await,
         Err(Error {
@@ -197,7 +201,11 @@ async fn explicit_pack_download_does_not_imply_link_order() {
         ],
     )
     .await;
-    let transfer = Transfer::new(client.account, TransferId::Active("R1".into()));
+    let transfer = Transfer::new(
+        client.account,
+        TransferId::Active("R1".into()),
+        magnet().hash(),
+    );
     let State::NeedsSelection(files) = transfer.inspect().await.unwrap() else {
         panic!()
     };
@@ -417,14 +425,28 @@ async fn cancelled_first_waiter_leaves_submission_running() {
     };
     completion.changed().await.unwrap();
     drop(completion);
-    client.submit(magnet()).await.unwrap();
+    let hash = magnet().hash();
+    let Known::Active(t) = client.known(hash).await else {
+        panic!()
+    };
+    let generation = t.reference();
+    drop(t);
+    assert!(matches!(client.known(hash).await, Known::Active(_)));
+    let resumed = client.resume(hash, generation).await.unwrap();
+    assert!(client.submit(magnet()).await.unwrap().reference() == generation);
+    drop(resumed);
+    assert!(client.resume(hash, generation).await.is_none());
     assert!(steps.lock().unwrap().is_empty());
 }
 
 #[tokio::test(start_paused = true)]
 async fn selection_queue_consumes_the_operation_budget() {
     let (client, steps) = mock(Provider::RealDebrid, vec![]).await;
-    let transfer = Transfer::new(client.account, TransferId::Active("R1".into()));
+    let transfer = Transfer::new(
+        client.account,
+        TransferId::Active("R1".into()),
+        magnet().hash(),
+    );
     let file = FileId {
         scope: transfer.0.scope,
         number: 1,
@@ -459,7 +481,11 @@ async fn transient_reads_retry_but_terminal_and_unknown_states_stop_polling() {
         ],
     )
     .await;
-    let transfer = Transfer::new(client.account, TransferId::Active("R1".into()));
+    let transfer = Transfer::new(
+        client.account,
+        TransferId::Active("R1".into()),
+        magnet().hash(),
+    );
     for expected in [Kind::TransferFailed, Kind::UnknownState] {
         let Err(error) = transfer.wait().await else {
             panic!()
@@ -485,7 +511,11 @@ async fn lost_selection_acknowledgement_requires_reinspection() {
         ],
     )
     .await;
-    let transfer = Transfer::new(client.account, TransferId::Active("R1".into()));
+    let transfer = Transfer::new(
+        client.account,
+        TransferId::Active("R1".into()),
+        magnet().hash(),
+    );
     let State::NeedsSelection(files) = transfer.inspect().await.unwrap() else {
         panic!()
     };
@@ -522,7 +552,11 @@ async fn selection_conflict_adopts_the_providers_confirmed_set() {
         ],
     )
     .await;
-    let t = Transfer::new(client.account, TransferId::Active("R1".into()));
+    let t = Transfer::new(
+        client.account,
+        TransferId::Active("R1".into()),
+        magnet().hash(),
+    );
     let State::NeedsSelection(files) = t.inspect().await.unwrap() else {
         panic!()
     };
@@ -567,6 +601,10 @@ async fn queued_torrent_uses_the_unique_active_id_and_rechecks_infection() {
     )
     .await;
     let t = client.submit(magnet()).await.unwrap();
+    assert!(matches!(
+        t.inspect_once().await,
+        Ok(State::Pending(Pending::Queued))
+    ));
     assert!(matches!(
         t.inspect().await,
         Ok(State::Pending(Pending::Queued))
@@ -641,4 +679,93 @@ fn summaries_report_final_state_and_deadline_phase() {
     assert!(events[1]["fields"].get("pending").is_none());
     assert_eq!(events[2]["fields"]["phase"], "Inspect");
     assert_eq!(events[2]["fields"]["operation"], "Link");
+}
+
+#[tokio::test]
+async fn cache_misses_require_a_complete_consistent_report() {
+    let other = "0123456789012345678901234567890123456789";
+    let (client, steps) = mock(Provider::TorBox, vec![
+        Step {expected:Some("hash=60d45cea77cd4ff9f86c9ee42af6925ec917085f&hash=0123456789012345678901234567890123456789"),
+            ..tb("GET /checkcached", json!({HASH:{"hash":HASH.to_uppercase()}}))},
+        tb("GET /checkcached",json!({other:{"hash":other}})),
+        tb("GET /checkcached",json!({HASH:{"hash":other}})),
+        Step {status:206,..tb("GET /checkcached",json!({}))},
+        Step {status:503,..tb("GET /checkcached",json!({}))},
+    ]).await;
+    let hash = magnet().hash();
+    let hits = client
+        .cache_batch(&[hash, other.parse().unwrap()])
+        .await
+        .unwrap();
+    assert!(hits == HashSet::from([hash]));
+    for kind in [
+        Kind::Malformed,
+        Kind::Malformed,
+        Kind::Malformed,
+        Kind::Provider,
+    ] {
+        assert_eq!(client.cache(hash).await.unwrap_err().kind, kind);
+    }
+    assert!(client.cache_batch(&[hash; MAX_BATCH + 1]).await.is_err());
+    assert!(steps.lock().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn only_a_guarded_documented_refusal_is_a_cache_miss() {
+    use SubmitPolicy::{AllowDownload, CachedOnly};
+    let refusal = |status, code| Step {
+        status,
+        ..step("POST /createtorrent", json!({"success":false,"error":code}))
+    };
+    let (client, steps) = mock(
+        Provider::TorBox,
+        vec![
+            refusal(404, "DOWNLOAD_NOT_FOUND"),
+            refusal(400, "DOWNLOAD_NOT_CACHED"),
+            refusal(404, "DOWNLOAD_NOT_CACHED"),
+            refusal(404, "DOWNLOAD_NOT_CACHED"),
+        ],
+    )
+    .await;
+    for (policy, kind) in [
+        (CachedOnly, Kind::Provider),
+        (CachedOnly, Kind::Provider),
+        (AllowDownload, Kind::Provider),
+        (CachedOnly, Kind::NotCached),
+    ] {
+        let Err(error) = client.submit_with(magnet(), policy).await else {
+            panic!()
+        };
+        assert_eq!(error.kind, kind);
+        assert!(!error.outcome_unknown);
+    }
+    assert!(steps.lock().unwrap().is_empty());
+    let (rd, _) = mock(Provider::RealDebrid, vec![]).await;
+    assert!(matches!(
+        rd.submit_with(magnet(), CachedOnly).await,
+        Err(Error {
+            kind: Kind::Unsupported,
+            ..
+        })
+    ));
+}
+
+#[tokio::test]
+async fn competing_intents_share_the_first_policy_and_cannot_change_the_release() {
+    let (client,steps) = mock(Provider::TorBox,vec![
+        tb("POST /createtorrent",json!({"torrent_id":77})),
+        tb("GET /mylist",json!({"id":77,"hash":"0123456789012345678901234567890123456789",
+            "download_present":true,"download_state":"cached","files":[{"id":1,"name":"other.mkv"}]}))
+    ]).await;
+    let (a, b) = tokio::join!(biased;client.submit_with(magnet(),SubmitPolicy::CachedOnly),client.submit(magnet()));
+    let a = a.unwrap();
+    assert!(a.reference() == b.unwrap().reference());
+    assert!(matches!(
+        a.inspect_once().await,
+        Err(Error {
+            kind: Kind::Conflict,
+            ..
+        })
+    ));
+    assert!(steps.lock().unwrap().is_empty());
 }

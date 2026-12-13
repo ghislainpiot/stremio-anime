@@ -11,7 +11,9 @@ includes lock waits, retries and polling.
    `Cache::Unsupported`.
 2. Call `client.submit(magnet).await` to add a transfer. Keep the handle.
    Use `transfer.inspect().await` for one check or `transfer.wait().await`
-   to poll. After a timeout, inspect the same transfer again.
+   to poll. If the next poll exceeds the budget, the result is
+   `State::Pending(reason)`. An incomplete HTTP read can still time out.
+   In either case, inspect the same transfer again.
 3. Use [anime-playback](../anime-playback/README.md) to offer file choices.
    For `State::NeedsSelection`, call `transfer.select(&ids).await` with the
    files to download. TorBox skips selection. Wait again if pending.
@@ -20,6 +22,27 @@ includes lock waits, retries and polling.
 
 Select one file for Real-Debrid playback. The client returns
 `UnverifiedMapping` unless it can match one selected file to one link.
+
+## Check availability
+
+Use `provider.supports_lookup()` and `provider.supports_cached_only()`
+independently. For TorBox, `client.cache_batch(&hashes)` checks up to 16
+hashes in one request. Only a successful report establishes a miss.
+A cache hit does not establish file identity or readiness. TorBox can report
+`checking` while it verifies the download. The client returns
+`Pending::Processing` until the file is present or the state changes.
+
+Use `client.submit_with(magnet, SubmitPolicy::CachedOnly)` to require a
+cached copy on creation. A definite refusal returns `Kind::NotCached`.
+The client never retries it as a download. Ordinary `submit` allows a
+download. Both policies share one submission per account and hash.
+
+Use `client.known(hash)` to read the local ledger without claiming a
+submission. Use `transfer.inspect_once()` for a single read without
+retries or queue scans. To check for queue promotion, use `inspect()`.
+Store `transfer.reference()` for a resume action. If
+`client.resume(hash, reference)` returns `None`, the original handle
+is gone. Request a new choice from the user.
 
 ## Diagnose a transfer
 
