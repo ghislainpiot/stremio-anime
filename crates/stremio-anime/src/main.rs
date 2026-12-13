@@ -1,6 +1,7 @@
 mod addon;
 mod config;
 mod episode;
+mod notice;
 mod play;
 #[cfg(test)]
 mod tests;
@@ -37,6 +38,7 @@ fn routes(
             "/play/{ticket}",
             get(play::open).head(play::probe).with_state(playback),
         )
+        .route("/notice/preparing.mp4", get(notice::preparing))
         .layer(middleware::from_fn(private))
 }
 

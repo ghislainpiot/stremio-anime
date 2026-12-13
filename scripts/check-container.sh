@@ -37,6 +37,10 @@ test "$manifest" = "$origin/a/$key/manifest.json"
 curl --noproxy '*' -fsS --max-time 5 "$manifest" | jq -e '.catalogs[0].id == "subsplease"' >/dev/null
 test "$(curl --noproxy '*' -sS --max-time 5 -o /dev/null -w '%{http_code}' "$origin/a/wrong/manifest.json")" = 404
 
+notice="$origin/notice/preparing.mp4"
+curl --noproxy '*' -fsS --max-time 5 "$notice" | cmp - crates/stremio-anime/media/message.mp4
+test "$(curl --noproxy '*' -fsS --max-time 5 -r 0-31 -o /dev/null -w '%{http_code}' "$notice")" = 206
+
 compose stop
 test "$(docker inspect --format '{{.State.ExitCode}}' "$id")" = 0
 logs=$(compose logs --no-color addon)

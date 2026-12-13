@@ -16,6 +16,7 @@ let
       fileset = lib.fileset.unions [
         ../Cargo.lock
         ../Cargo.toml
+        ../crates/stremio-anime/media/message.mp4
         (lib.fileset.fileFilter (f: f.name == "Cargo.toml" || f.hasExt "rs") ../crates)
         (lib.fileset.fileFilter (
           f: f.hasExt "html" || f.hasExt "json"

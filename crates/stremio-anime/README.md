@@ -91,12 +91,14 @@ value. Set one source per secret. The server removes one final LF or CRLF.
 `127.0.0.1`. The image sets it to `0.0.0.0`. The port defaults to 7010.
 
 `STREMIO_ANIME_BASE_URL` sets the origin used for the install URL, posters
-and playback. It defaults to `http://127.0.0.1` with the client port.
+and playback links. It defaults to `http://127.0.0.1` with
+the client port.
 Use a loopback HTTP origin or an HTTPS origin such as
 `https://anime.example.org`. Omit credentials, paths, queries and fragments.
 
 For a player on another device, set a reachable HTTPS origin. Use a trusted
-reverse proxy on the Docker host. Forward `/a/`, `/poster/` and `/play/`.
+reverse proxy on the Docker host. Forward `/a/`, `/poster/`, `/play/` and
+`/notice/`. The last path serves a local video with playback instructions.
 Disable URL logging and caching. Do not send GET health checks to playback
 URLs. The server ignores Host and forwarded headers when it generates links.
 
@@ -128,3 +130,19 @@ list on HTTP 410. Retry the same URL on 503. A 409 indicates a file conflict.
 On an uncertain write, check the account before retrying. Active transfer
 handles are shared in memory for up to one hour of inactivity. Eviction and
 process restarts can end that protection. No transfers are deleted on exit.
+
+### In-player message
+
+Stremio's converter requires a finite duration. The add-on serves a small
+MP4 with one frame held for 30 minutes, the lifetime of a playback ticket.
+This gives you time to leave the player before it advances to the next
+episode. The native Linux player can show the card without advancing the
+episode position. Other players may record time spent on the card.
+
+The file contains no account or release data. The server supports byte
+ranges for player probes. No encoder runs in the container.
+
+To change the message, edit [message.svg](media/message.svg) and run
+[`scripts/render-message.sh`](../../scripts/render-message.sh) with librsvg,
+DejaVu Sans and FFmpeg with libx264. Use `ffprobe` to check that the file
+has one H.264 frame and a duration of 1800 seconds.
