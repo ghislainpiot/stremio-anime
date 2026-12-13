@@ -1,0 +1,23 @@
+services:
+  addon:
+    image: ${STREMIO_ANIME_IMAGE:-stremio-anime:local}
+    ports:
+      - "127.0.0.1:${STREMIO_ANIME_PORT:-7010}:7010"
+    environment:
+      STREMIO_ANIME_BASE_URL: "${STREMIO_ANIME_BASE_URL:-http://127.0.0.1:${STREMIO_ANIME_PORT:-7010}}"
+      STREMIO_ANIME_PROVIDER: ${STREMIO_ANIME_PROVIDER:-torbox}
+      STREMIO_ANIME_KEY_FILE: /run/secrets/install_key
+      TORBOX_TOKEN_FILE: /run/secrets/provider_token
+      REALDEBRID_TOKEN_FILE: /run/secrets/provider_token
+    secrets: [install_key, provider_token]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 35s
+    restart: unless-stopped
+
+secrets:
+  install_key:
+    file: ${ANIME_SECRETS_DIR:?Set ANIME_SECRETS_DIR}/install_key
+  provider_token:
+    file: ${ANIME_SECRETS_DIR:?Set ANIME_SECRETS_DIR}/${STREMIO_ANIME_PROVIDER:-torbox}_token

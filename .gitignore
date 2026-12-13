@@ -6,6 +6,10 @@ devenv.local.yaml
 # direnv
 .direnv
 
+# Local Compose settings
+.env
+.env.*
+
 # pre-commit
 .pre-commit-config.yaml
 

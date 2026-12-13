@@ -6,6 +6,7 @@ use axum::{
     routing::any,
     serve,
 };
+use debrid::Provider;
 use reqwest::{Client, redirect::Policy};
 use serde_json::{Value, json};
 use std::sync::{
@@ -141,7 +142,8 @@ async fn fixture(provider: Provider, scenario: Scenario) -> Fixture {
         Duration::from_secs(1800)
     };
     let cache = Cache::builder().time_to_live(ttl).build();
-    let router = routes(addr, "key", subs, account, cache);
+    let base = format!("http://{addr}/");
+    let router = routes(base.parse().unwrap(), "key", subs, account, cache);
     tokio::spawn(async move { serve(server, router).await.unwrap() });
     let http = Client::builder()
         .no_proxy()
@@ -149,7 +151,10 @@ async fn fixture(provider: Provider, scenario: Scenario) -> Fixture {
         .build()
         .unwrap();
     let query = |path: String| {
-        let request = http.get(format!("http://{addr}/a/key/{path}.json"));
+        let request = http
+            .get(format!("http://{addr}/a/key/{path}.json"))
+            .header(header::HOST, "example.invalid")
+            .header("x-forwarded-host", "example.invalid");
         async move {
             let body = request
                 .send()
@@ -166,10 +171,22 @@ async fn fixture(provider: Provider, scenario: Scenario) -> Fixture {
     let catalog = query("catalog/series/subsplease/search=Frieren".into()).await;
     let id = catalog["metas"][0]["id"].as_str().unwrap();
     let meta = query(format!("meta/series/{id}")).await;
+    assert!(
+        meta["meta"]["poster"]
+            .as_str()
+            .unwrap()
+            .starts_with(&format!("{base}poster/"))
+    );
     let video = meta["meta"]["videos"][1]["id"].as_str().unwrap();
     let mut tickets = vec![];
     for _ in 0..2 {
         let streams = query(format!("stream/series/{video}")).await;
+        assert!(streams["streams"].as_array().unwrap().iter().all(|s| {
+            s["url"]
+                .as_str()
+                .unwrap()
+                .starts_with(&format!("{base}play/"))
+        }));
         let ticket = streams["streams"]
             .as_array()
             .unwrap()

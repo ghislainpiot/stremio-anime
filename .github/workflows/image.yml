@@ -1,0 +1,80 @@
+name: Container image
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+        with:
+          github_access_token: ${{ github.token }}
+      - name: Install devenv from the locked Nixpkgs revision
+        run: |
+          rev=$(jq -er '.nodes["nixpkgs-src"].locked.rev' devenv.lock)
+          cli=$(nix build --no-link --print-out-paths "github:NixOS/nixpkgs/$rev#devenv")
+          echo "$cli/bin" >> "$GITHUB_PATH"
+      - name: Check the workspace
+        run: |
+          devenv shell -- cargo test --workspace --all-features --locked
+          devenv shell -- prek run --all-files
+      - name: Build and load the release archive
+        shell: bash
+        run: |
+          archive=$(devenv build outputs.image -O env.IMAGE_REVISION:string "$GITHUB_SHA" | jq -er '."outputs.image"')
+          cp "$archive" image.tar.gz
+          docker image load -i image.tar.gz
+          labels=$(docker image inspect stremio-anime:local --format '{{json .Config.Labels}}')
+          test "$(jq -er '."org.opencontainers.image.revision"' <<< "$labels")" = "$GITHUB_SHA"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version=$(jq -er '."org.opencontainers.image.version"' <<< "$labels")
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+      - name: Verify the image with Compose
+        run: scripts/check-container.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref_type == 'tag' && github.ref_protected
+        with:
+          name: image
+          path: image.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && github.ref_protected
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image
+      - name: Install Skopeo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y skopeo
+      - name: Publish the tested image to GHCR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          version=${GITHUB_REF_NAME#v}
+          printf '%s' "$GH_TOKEN" | skopeo login --username "$GITHUB_ACTOR" --password-stdin ghcr.io
+          skopeo copy --digestfile digest docker-archive:image.tar.gz "docker://$image:$version"
+          digest=$(cat digest)
+          skopeo copy --preserve-digests "docker://$image@$digest" "docker://$image:sha-$GITHUB_SHA"
+          echo "STREMIO_ANIME_IMAGE=$image@$digest" >> "$GITHUB_STEP_SUMMARY"

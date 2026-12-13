@@ -1,5 +1,10 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 {
+  outputs = import ./nix/outputs.nix {
+    inherit pkgs;
+    revision = config.env.IMAGE_REVISION or null;
+  };
+
   languages.rust = {
     enable = true;
     channel = "stable";

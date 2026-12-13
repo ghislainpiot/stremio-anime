@@ -20,10 +20,11 @@ use stremio_sdk::{
 };
 use tokio::sync::Semaphore;
 use tokio::time::timeout_at;
+use url::Url;
 
 #[derive(Clone)]
 pub(crate) struct Browse {
-    base: String,
+    base: Url,
     manifest: Manifest,
     subs: Client,
     tickets: Tickets,
@@ -36,12 +37,12 @@ fn failure(error: Error) -> HandlerError<Error> {
     }
 }
 impl Browse {
-    pub(crate) fn new(base: String, subs: Client, tickets: Tickets) -> Self {
+    pub(crate) fn new(base: Url, subs: Client, tickets: Tickets) -> Self {
         let mut catalog = Catalog::new("series", "subsplease", "SubsPlease");
         catalog.extra = vec![CatalogExtra::new("search"), CatalogExtra::new("skip")];
         let mut manifest = Manifest::new(
             "io.github.ghislainpiot.stremio.anime",
-            "0.1.0",
+            env!("CARGO_PKG_VERSION"),
             "Stremio Anime",
             "Numbered SubsPlease episodes through a private debrid account.",
         );
@@ -80,7 +81,7 @@ impl Browse {
     fn card(&self, show: &Series) -> Meta {
         let key = episode::encode(&show.slug);
         let mut meta = Meta::new(format!("sp:{key}"), "series", &show.aliases[0]);
-        meta.poster = Some(format!("{}/poster/{key}", self.base));
+        meta.poster = Some(format!("{}poster/{key}", self.base));
         meta
     }
     async fn known(&self, slug: &Slug, budget: Budget) -> Result<Meta, HandlerError<Error>> {
@@ -168,7 +169,7 @@ impl Addon for Browse {
             });
             let key = self.issue(choice).await?;
             let mut stream = Stream::new(StreamSource::Url {
-                url: format!("{}/play/{key}", self.base),
+                url: format!("{}play/{key}", self.base),
             });
             let suffix = if download.resolution.parse::<u32>().is_ok() {
                 "p"

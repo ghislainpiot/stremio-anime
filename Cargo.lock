@@ -2062,9 +2062,11 @@ dependencies = [
  "reqwest",
  "serde_json",
  "stremio-sdk",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "url",
 ]
 
 [[package]]

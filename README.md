@@ -1,6 +1,9 @@
 # Stremio Anime
 
-This Rust workspace contains the following crates.
+Run the SubsPlease add-on with [Docker Compose](crates/stremio-anime/README.md#docker-compose)
+or [install it natively](crates/stremio-anime/README.md#native-installation).
+
+## Workspace
 
 - [stremio-anime](crates/stremio-anime/README.md) — serve a local SubsPlease add-on.
 - [stremio-sdk](crates/stremio-sdk/README.md) — implement and query Stremio add-ons.
@@ -18,3 +21,16 @@ Run these commands from the repository root with devenv.
 devenv shell -- cargo test --workspace --all-features
 devenv shell -- prek run --all-files
 ```
+
+## Container releases
+
+`devenv build outputs.addon` builds the server. `devenv build outputs.image`
+packages it with its runtime libraries and CA bundle. After loading the
+image, run `scripts/check-container.sh` to check Compose with synthetic
+credentials. Set `CHECK_PORT` if host port 17011 is in use.
+
+The [image workflow](.github/workflows/image.yml) tests pull requests,
+main and version tags on Linux/amd64. Protect release tags with a GitHub
+ruleset. Only a protected tag that matches the add-on version (for example
+`v0.1.0`) publishes the tested archive to GHCR. The version and commit tags
+share a manifest. Use the digest from the job summary for deployment.
