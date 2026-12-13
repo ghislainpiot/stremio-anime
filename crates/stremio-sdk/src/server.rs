@@ -28,13 +28,16 @@ pub fn router<A: Addon + 'static>(addon: A) -> Router {
         )
 }
 
-async fn dispatch<A: Addon>(State(addon): State<Arc<A>>, uri: Uri) -> Response {
+async fn dispatch<A: Addon>(State(addon): State<Arc<A>>, method: Method, uri: Uri) -> Response {
     // Axum removes the mount prefix. Keep escapes intact until the codec splits the path.
-    let request = match uri.path().parse::<Query>() {
+    let mut request = match uri.path().parse::<Query>() {
         Ok(request) => request,
         Err(PathError::BadRequest) => return error(StatusCode::BAD_REQUEST),
         Err(PathError::NotFound) => return error(StatusCode::NOT_FOUND),
     };
+    if let Query::Resource(_, input) = &mut request {
+        input.head = method == Method::HEAD;
+    }
     let reply = match query(addon.as_ref(), request).await {
         Ok(reply) => reply,
         Err(HandlerError::BadRequest) => return error(StatusCode::BAD_REQUEST),

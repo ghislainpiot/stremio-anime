@@ -43,6 +43,7 @@ pub enum Query {
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Request {
+    pub(crate) head: bool,
     content_type: String,
     id: String,
     extras: Vec<(String, String)>,
@@ -73,10 +74,16 @@ impl Request {
             return Err(PathError::BadRequest);
         }
         Ok(Self {
+            head: false,
             content_type,
             id,
             extras: Vec::new(),
         })
+    }
+
+    /// True when the HTTP adapter only needs response headers.
+    pub fn is_head(&self) -> bool {
+        self.head
     }
 
     pub fn content_type(&self) -> &str {
