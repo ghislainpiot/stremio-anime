@@ -1,4 +1,6 @@
 //! Account-scoped torrent operations. The caller chooses every download and playback file.
+#[cfg(feature = "fixtures")]
+use std::net::SocketAddr;
 
 mod http;
 mod identity;
@@ -210,6 +212,25 @@ impl Account {
 }
 
 impl Client {
+    /// Connect to a loopback test server with a synthetic credential.
+    /// # Errors
+    /// Reject non-loopback addresses or invalid HTTP configuration.
+    #[cfg(feature = "fixtures")]
+    pub fn fixture(provider: Provider, addr: SocketAddr) -> Result<Self> {
+        if !addr.ip().is_loopback() {
+            return Err(Error::new(Phase::Configure, Kind::Configuration));
+        }
+        let mut client = Self::with_builder(
+            provider,
+            "fixture".into(),
+            Duration::from_secs(5),
+            ClientBuilder::new().no_proxy(),
+        )?;
+        Arc::get_mut(&mut client.account)
+            .ok_or(Error::new(Phase::Configure, Kind::Configuration))?
+            .base = format!("http://{addr}");
+        Ok(client)
+    }
     /// Create one client per account. Clones share requests and transfer handles.
     ///
     /// # Errors

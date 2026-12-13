@@ -44,13 +44,17 @@ async fn shared_show_and_inventory() {
     .await;
     let client = subsplease::Client::with_origin(origin.base.clone()).unwrap();
     let catalog = client.series(request()).await.unwrap();
-    let aliases = &catalog
-        .value
-        .iter()
-        .find(|e| e.slug.as_str() == "youjo-senki")
-        .unwrap()
-        .aliases;
-    assert_eq!(aliases, &["Saga of Tanya", "Youjo Senki"]);
+    let slugs: Vec<_> = catalog.value.iter().map(|s| s.slug.as_str()).collect();
+    assert_eq!(
+        slugs,
+        [
+            "absolute-series",
+            "youjo-senki",
+            "sousou-no-frieren",
+            "zeta-show"
+        ]
+    );
+    assert_eq!(catalog.value[1].aliases, ["Saga of Tanya", "Youjo Senki"]);
     let mut tasks = JoinSet::new();
     for _ in 0..32 {
         let c = client.clone();

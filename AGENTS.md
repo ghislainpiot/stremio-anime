@@ -12,6 +12,7 @@ Keep this component list current.
 
 - `dev` covers the Cargo workspace, development environment, Git hooks, and
   setup instructions.
+- `addon` covers the local Stremio Anime server, catalog and playback routes.
 - `sdk` covers the Stremio protocol, handlers, and HTTP adapters.
 - `inspect` covers the inspection CLI, fixture add-on, and end-to-end checks.
 - `debrid` covers the account client, provider adapters, and diagnostics.

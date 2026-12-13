@@ -5,20 +5,20 @@ the [fixture](src/fixture.rs) in process. Its only series, *Cloud Post
 Office*, has placeholder media and subtitle URLs.
 
 ```sh
-devenv shell -- cargo run -- manifest
-devenv shell -- cargo run -- catalog series demo --extra 'search=Cloud Post' --extra skip=0
-devenv shell -- cargo run -- meta series demo:1
-devenv shell -- cargo run -- stream series demo:1:1:1
-devenv shell -- cargo run -- subtitles series demo:1:1:1
+devenv shell -- cargo run -p stremio-inspect -- manifest
+devenv shell -- cargo run -p stremio-inspect -- catalog series demo --extra 'search=Cloud Post' --extra skip=0
+devenv shell -- cargo run -p stremio-inspect -- meta series demo:1
+devenv shell -- cargo run -p stremio-inspect -- stream series demo:1:1:1
+devenv shell -- cargo run -p stremio-inspect -- subtitles series demo:1:1:1
 ```
 
 ## Query over HTTP
 
-Run `devenv shell -- cargo run -- serve` in one terminal. In another,
+Run `devenv shell -- cargo run -p stremio-inspect -- serve` in one terminal. In another,
 use the manifest URL printed by the server.
 
 ```sh
-devenv shell -- cargo run -- --url http://127.0.0.1:7000/manifest.json --verbose meta series demo:1
+devenv shell -- cargo run -p stremio-inspect -- --url http://127.0.0.1:7000/manifest.json --verbose meta series demo:1
 ```
 
 For another add-on, pass its full manifest URL and query `manifest` first

@@ -3,7 +3,7 @@ use std::str::FromStr;
 use data_encoding::{BASE32_NOPAD, HEXLOWER, HEXLOWER_PERMISSIVE};
 use reqwest::Url;
 
-#[derive(Clone, Copy, Eq, PartialEq, Hash)]
+#[derive(Clone, Copy, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct InfoHash([u8; 20]);
 
 #[derive(Debug, thiserror::Error)]

@@ -2,6 +2,7 @@
 
 This Rust workspace contains the following crates.
 
+- [stremio-anime](crates/stremio-anime/README.md) — serve a local SubsPlease add-on.
 - [stremio-sdk](crates/stremio-sdk/README.md) — implement and query Stremio add-ons.
 - [stremio-inspect](crates/stremio-inspect/README.md) — query the fixture or a live add-on.
 - [debrid](crates/debrid/README.md) — manage TorBox and Real-Debrid transfers.

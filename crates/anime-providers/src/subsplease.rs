@@ -224,10 +224,13 @@ fn series(body: &[u8], origin: &Url) -> Result<Vec<Series>> {
     if groups.is_empty() {
         return Err(Error::InvalidResponse);
     }
-    Ok(groups
+    let mut shows: Vec<_> = groups
         .into_iter()
         .map(|(slug, aliases)| Series { slug, aliases })
-        .collect())
+        .collect();
+    // A stable sort preserves slug order for equal titles across catalog pages.
+    shows.sort_by_cached_key(|show| show.aliases[0].to_lowercase());
+    Ok(shows)
 }
 fn show(body: &[u8], url: &Url) -> Result<Show> {
     let html = document(body)?;

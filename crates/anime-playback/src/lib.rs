@@ -1,6 +1,6 @@
 //! Build Stremio choices without writing to the provider or issuing download links.
 
-use debrid::{FileId, State};
+use debrid::{File, FileId, State};
 use std::collections::HashSet;
 use stremio_sdk::{Stream, StreamSource};
 
@@ -11,7 +11,7 @@ pub enum Target<'a> {
     SubsPleaseEpisode(u32),
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ChoiceError {
     Pending,
     NoMatch,
@@ -31,6 +31,35 @@ pub fn streams(
     target: Target<'_>,
     mut register: impl FnMut(FileId) -> String,
 ) -> Result<Vec<Stream>, ChoiceError> {
+    let choices = matching(state, target)?;
+    Ok(choices
+        .into_iter()
+        .map(|(path, file)| {
+            let mut stream = Stream::new(StreamSource::Url {
+                url: register(file.id().clone()),
+            });
+            stream.title = Some(path.to_owned());
+            stream
+        })
+        .collect())
+}
+
+/// Resolve a release that has already been chosen by the viewer.
+///
+/// # Errors
+/// Reject pending transfers, ambiguous matches and files without a proven link.
+pub fn unique_file<'a>(state: &'a State, target: Target<'_>) -> Result<&'a FileId, ChoiceError> {
+    let choices = matching(state, target)?;
+    let [(_, file)] = choices.as_slice() else {
+        return Err(ChoiceError::Ambiguous);
+    };
+    Ok(file.id())
+}
+
+fn matching<'a>(
+    state: &'a State,
+    target: Target<'_>,
+) -> Result<Vec<(&'a str, &'a File)>, ChoiceError> {
     let files = match state {
         State::Pending(_) => return Err(ChoiceError::Pending),
         State::NeedsSelection(files) => files,
@@ -56,16 +85,7 @@ pub fn streams(
             });
         }
     }
-    Ok(choices
-        .into_iter()
-        .map(|(path, file)| {
-            let mut stream = Stream::new(StreamSource::Url {
-                url: register(file.id().clone()),
-            });
-            stream.title = Some(path.to_owned());
-            stream
-        })
-        .collect())
+    Ok(choices)
 }
 
 fn normalize(path: &str) -> String {
@@ -149,6 +169,7 @@ mod tests {
             let wanted = files[index].id().clone();
             let state = State::NeedsSelection(files.clone());
             for target in [Target::Path(&name), Target::SubsPleaseEpisode(episode.into())] {
+                prop_assert_eq!(unique_file(&state,target).err(),Some(ChoiceError::Ambiguous));
                 let mut registered = Vec::new();
                 let choices = streams(&state, target, |id| {
                     registered.push(id);
