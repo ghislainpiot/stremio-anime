@@ -1,6 +1,7 @@
 use crate::{
+    availability::Availability,
     episode::{self, Episode},
-    play::{Choice, Tickets},
+    play::{Choice, Ticket, Tickets, random_key},
 };
 use anime_providers::{
     Error, Request as Budget,
@@ -11,7 +12,6 @@ use axum::{
     http::{StatusCode, header},
     response::{IntoResponse, Redirect, Response as HttpResponse},
 };
-use data_encoding::BASE64URL_NOPAD;
 use std::{sync::Arc, time::Duration};
 use stremio_sdk::{
     Addon, Catalog, CatalogExtra, CatalogResponse, HandlerError, HandlerResult, Manifest,
@@ -28,6 +28,7 @@ pub(crate) struct Browse {
     manifest: Manifest,
     subs: Client,
     tickets: Tickets,
+    availability: Arc<Availability>,
     posters: Arc<Semaphore>,
 }
 fn failure(error: Error) -> HandlerError<Error> {
@@ -37,7 +38,12 @@ fn failure(error: Error) -> HandlerError<Error> {
     }
 }
 impl Browse {
-    pub(crate) fn new(base: Url, subs: Client, tickets: Tickets) -> Self {
+    pub(crate) fn new(
+        base: Url,
+        subs: Client,
+        tickets: Tickets,
+        availability: Arc<Availability>,
+    ) -> Self {
         let mut catalog = Catalog::new("series", "subsplease", "SubsPlease");
         catalog.extra = vec![CatalogExtra::new("search"), CatalogExtra::new("skip")];
         let mut manifest = Manifest::new(
@@ -57,19 +63,18 @@ impl Browse {
             base,
             subs,
             tickets,
+            availability,
             manifest,
             posters: Arc::new(Semaphore::new(3)),
         }
     }
-    async fn issue(&self, choice: Arc<Choice>) -> Result<String, Error> {
+    async fn issue(&self, ticket: Arc<Ticket>) -> Result<String, Error> {
         loop {
-            let mut random = [0u8; 24];
-            getrandom::fill(&mut random).map_err(|_| Error::Busy)?;
-            let key = BASE64URL_NOPAD.encode(&random);
+            let key = random_key()?;
             if self
                 .tickets
                 .entry(key.clone())
-                .or_insert(choice.clone())
+                .or_insert(ticket.clone())
                 .await
                 .is_fresh()
             {
@@ -160,24 +165,36 @@ impl Addon for Browse {
             .inventory(&episode.slug, budget)
             .await
             .map_err(failure)?;
-        let mut streams = vec![];
-        for (title, download) in episode.choices(&inventory.value) {
-            let choice = Arc::new(Choice {
+        if r.is_head() {
+            return Ok(StreamResponse { streams: vec![] }.into());
+        }
+        let choices: Vec<_> = episode
+            .choices(&inventory.value)
+            .into_iter()
+            .map(|(title, download)| Choice {
                 episode: episode.clone(),
+                title: title.to_owned(),
                 resolution: download.resolution.clone(),
                 hash: download.magnet.hash(),
-            });
-            let key = self.issue(choice).await?;
+            })
+            .collect();
+        let actions = self.availability.list(&choices, budget.deadline).await;
+        let mut rows: Vec<_> = choices.into_iter().zip(actions).collect();
+        rows.sort_by_key(|(_, action)| action.rank());
+        let mut streams = Vec::with_capacity(rows.len());
+        for (choice, action) in rows {
+            let Some(intent) = action.intent(self.availability.policy) else {
+                continue;
+            };
+            let name = format!("SubsPlease · {} · {}", choice.quality(), action.label());
+            let description = format!("{}\n{}", choice.title, action.guidance());
+            let key = self.issue(Arc::new(Ticket { choice, intent })).await?;
             let mut stream = Stream::new(StreamSource::Url {
                 url: format!("{}play/{key}", self.base),
             });
-            let suffix = if download.resolution.parse::<u32>().is_ok() {
-                "p"
-            } else {
-                ""
-            };
-            stream.name = Some(format!("SubsPlease · {}{suffix}", download.resolution));
-            stream.title = Some(title.to_owned());
+            stream.name = Some(name);
+            // Desktop treats title as an alias. Sending both fields hides the row.
+            stream.description = Some(description);
             streams.push(stream);
         }
         let mut response = Response::new(StreamResponse { streams });

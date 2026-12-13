@@ -1,4 +1,5 @@
 mod addon;
+mod availability;
 mod config;
 mod episode;
 mod notice;
@@ -17,7 +18,7 @@ use axum::{
 };
 use config::Config;
 use moka::future::Cache;
-use std::{env, error::Error, io, time::Duration};
+use std::{env, error::Error, io, sync::Arc, time::Duration};
 use stremio_sdk::server;
 use tokio::{net::TcpListener, signal};
 use url::Url;
@@ -28,9 +29,12 @@ fn routes(
     subs: subsplease::Client,
     account: debrid::Client,
     tickets: play::Tickets,
+    policy: debrid::SubmitPolicy,
 ) -> Router {
-    let browse = addon::Browse::new(base, subs.clone(), tickets.clone());
-    let playback = play::Playback::new(subs, tickets, account);
+    let availability = Arc::new(availability::Availability::new(account.clone(), policy));
+    let notice = format!("{base}notice/preparing.mp4");
+    let browse = addon::Browse::new(base, subs.clone(), tickets.clone(), availability.clone());
+    let playback = play::Playback::new(subs, tickets, account, availability, notice);
     Router::new()
         .nest(&format!("/a/{key}"), server::router(browse.clone()))
         .route("/poster/{id}", get(addon::poster).with_state(browse))
@@ -47,10 +51,10 @@ async fn private(req: Request, next: Next) -> Response {
     response
         .headers_mut()
         .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
-    response.headers_mut().insert(
-        header::REFERRER_POLICY,
-        HeaderValue::from_static("no-referrer"),
-    );
+    response
+        .headers_mut()
+        .entry(header::REFERRER_POLICY)
+        .or_insert(HeaderValue::from_static("no-referrer"));
     response
 }
 
@@ -60,7 +64,12 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .json()
         .with_writer(io::stderr)
         .init();
-    let Config { listen, base, key } = match env::args().nth(1).as_deref() {
+    let Config {
+        listen,
+        base,
+        key,
+        policy,
+    } = match env::args().nth(1).as_deref() {
         Some("url") => {
             println!("{}", Config::load()?.manifest());
             return Ok(());
@@ -76,8 +85,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .max_capacity(4096)
         .time_to_live(Duration::from_secs(1800))
         .build();
-    let app = routes(base, &key, subs.clone(), account, tickets);
-    tracing::info!(addr = %listen, ?provider, "listening");
+    let app = routes(base, &key, subs.clone(), account, tickets, policy);
+    tracing::info!(addr = %listen, ?provider, ?policy, "listening");
     axum::serve(listener, app)
         .with_graceful_shutdown(async {
             let _ = signal::ctrl_c().await;

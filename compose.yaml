@@ -6,6 +6,7 @@ services:
     environment:
       STREMIO_ANIME_BASE_URL: "${STREMIO_ANIME_BASE_URL:-http://127.0.0.1:${STREMIO_ANIME_PORT:-7010}}"
       STREMIO_ANIME_PROVIDER: ${STREMIO_ANIME_PROVIDER:-torbox}
+      STREMIO_ANIME_DOWNLOAD_POLICY: ${STREMIO_ANIME_DOWNLOAD_POLICY:-allow}
       STREMIO_ANIME_KEY_FILE: /run/secrets/install_key
       TORBOX_TOKEN_FILE: /run/secrets/provider_token
       REALDEBRID_TOKEN_FILE: /run/secrets/provider_token

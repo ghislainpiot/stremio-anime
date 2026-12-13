@@ -1,5 +1,5 @@
 use data_encoding::BASE64URL_NOPAD;
-use debrid::Provider;
+use debrid::{Provider, SubmitPolicy};
 use std::{
     env, fs,
     net::{IpAddr, Ipv4Addr, SocketAddr},
@@ -11,6 +11,7 @@ pub(crate) struct Config {
     pub(crate) listen: SocketAddr,
     pub(crate) base: Url,
     pub(crate) key: String,
+    pub(crate) policy: SubmitPolicy,
 }
 
 impl Config {
@@ -36,7 +37,17 @@ impl Config {
         if key.len() != 32 || BASE64URL_NOPAD.decode(key.as_bytes()).is_err() {
             return Err("expected a 32-character base64url installation key".into());
         }
-        Ok(Self { listen, base, key })
+        let policy = match variable("STREMIO_ANIME_DOWNLOAD_POLICY")?.as_deref() {
+            None | Some("allow") => SubmitPolicy::AllowDownload,
+            Some("cached-only") => SubmitPolicy::CachedOnly,
+            _ => return Err("set STREMIO_ANIME_DOWNLOAD_POLICY to allow or cached-only".into()),
+        };
+        Ok(Self {
+            listen,
+            base,
+            key,
+            policy,
+        })
     }
 
     pub(crate) fn manifest(&self) -> String {

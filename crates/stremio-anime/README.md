@@ -4,8 +4,9 @@ Run this add-on on the same machine as Stremio Desktop. It serves one
 SubsPlease catalog with title search, posters and numbered episodes. Each show
 uses its own episode numbers in season 1. The add-on omits batches and
 non-numeric labels. The catalog sorts shows by title when it refreshes.
-Streams list higher resolutions first. Duplicate hashes appear once. The
-add-on omits a hash if the episode lists it at conflicting resolutions.
+The stream list puts verified files first, then cached releases, then other
+one-click choices. Higher resolutions come first in each group. Duplicate
+hashes appear once. The add-on omits conflicting resolutions for one hash.
 
 ## Docker Compose
 
@@ -119,17 +120,61 @@ Use a returned show ID for `meta series <id>`, then a video ID for
 
 ## Playback
 
-Catalog, poster, metadata, stream and HEAD requests do not access the account.
-A GET on a playback URL can submit a transfer, including a player prefetch.
-Only open releases you have permission to use. The server checks the episode,
-resolution and hash against fresh inventory. It redirects to a temporary
-link for one matching file. Media goes directly to the player.
+Select a stream in Stremio. If the file is ready, the player gets a fresh
+link to that file. The add-on checks the episode, resolution and hash against
+fresh inventory before it uses the account. It never switches releases.
 
-Tickets expire after 30 minutes and can be evicted earlier. Reload the stream
-list on HTTP 410. Retry the same URL on 503. A 409 indicates a file conflict.
-On an uncertain write, check the account before retrying. Active transfer
-handles are shared in memory for up to one hour of inactivity. Eviction and
-process restarts can end that protection. No transfers are deleted on exit.
+If the provider is still preparing the file, the player shows a short
+message. **Go back to the episode list and select the same release again
+in a few minutes.** The message stays on screen without checking progress.
+The player does not switch to the episode automatically. You can select
+another ready release at any time.
+
+### Download policy
+
+Only open releases you have permission to use. Set
+`STREMIO_ANIME_DOWNLOAD_POLICY` before you start the server or run
+`docker compose up`.
+
+- `allow` is the default. Opening a playback URL can start a download.
+  A player can prefetch that URL before you select the stream.
+- `cached-only` hides new downloads and prevents file selection. TorBox
+  can still add a cached copy to your account. Real-Debrid cannot enforce
+  this condition on a new transfer, so it offers no new releases in this mode.
+
+| Stream label | What happens when you select it |
+| --- | --- |
+| Ready | The add-on checks the file again and requests a playback link. |
+| Cached or Unknown | TorBox must have a cached copy. If it refuses, reload streams. |
+| Download | Start a download for the selected release. |
+| May download | Real-Debrid can start a download. |
+| Continue · May download | Select the matching episode file on the existing transfer. |
+| Preparing, Queued, Downloading, Processing or Check status | Check the same transfer and play the episode if ready. |
+
+The list omits blocked, failed, paused and uncertain transfers. Check the
+account before you retry an uncertain write. If the provider cannot confirm
+progress, Stremio can show a playback error. Retry a 503 later. A 409
+indicates a conflict or a paused transfer. Reload streams on 410. Tickets
+expire after 30 minutes and can be evicted earlier. The server shares active
+transfers in memory for up to one hour of inactivity. Eviction and process
+restarts can end that protection. No transfers are deleted on exit.
+
+### Account access and diagnostics
+
+Manifest, catalog, poster, metadata and HEAD requests do not use the account.
+A stream GET can send up to 16 candidate hashes to TorBox in one lookup before
+you choose a release. Real-Debrid has no such lookup. For either provider,
+the list can check two existing transfers. These reads share a 750 ms budget.
+Cache reports last up to 30 seconds, or 10 seconds if any hash was missing.
+Transfer observations last up to five seconds. A provider report can be stale.
+
+Playback requests for the same ticket share a check. The server keeps a
+pending result for five seconds to handle repeated player requests. A new
+ticket can check progress immediately. The server does not cache media links.
+Keep installation and playback URLs private. Check `addon.availability` in
+the logs for lookup counts and timing. Check `addon.play` for the phase,
+pending state, result and HTTP status. See the [debrid guide](../debrid/README.md)
+for provider errors.
 
 ### In-player message
 

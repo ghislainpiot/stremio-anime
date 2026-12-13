@@ -7,7 +7,7 @@ export ANIME_SECRETS_DIR
 export STREMIO_ANIME_PORT=${CHECK_PORT:-17011}
 export STREMIO_ANIME_PROVIDER=torbox
 export STREMIO_ANIME_IMAGE=stremio-anime:local
-unset STREMIO_ANIME_BASE_URL
+unset STREMIO_ANIME_BASE_URL STREMIO_ANIME_DOWNLOAD_POLICY
 
 compose() {
     docker compose --env-file /dev/null -p "anime-test-$$" "$@"

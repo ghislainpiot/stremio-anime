@@ -50,3 +50,14 @@ fn file_key_allows_one_line_ending_and_fails_closed() {
     assert_origin(&mut command, "https://anime.example");
     rejected(command.env("STREMIO_ANIME_KEY", KEY));
 }
+
+#[test]
+fn unknown_download_policy_fails_closed() {
+    let output = url()
+        .env("STREMIO_ANIME_KEY", KEY)
+        .env("STREMIO_ANIME_DOWNLOAD_POLICY", "cache-only")
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("STREMIO_ANIME_DOWNLOAD_POLICY"));
+}
