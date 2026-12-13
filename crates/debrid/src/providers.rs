@@ -325,8 +325,8 @@ impl Inner {
                         Pending::Downloading
                     }
                     "cached" | "completed" | "uploading" | "stalledup" | "forcedup"
-                    | "checkingresumedata" | "checkingdl" | "checkingup" | "allocating"
-                    | "moving" => Pending::Processing,
+                    | "checking" | "checkingresumedata" | "checkingdl" | "checkingup"
+                    | "allocating" | "moving" => Pending::Processing,
                     _ => return Err(inspect_error(Kind::UnknownState)),
                 };
                 let stage = if info.download_present {

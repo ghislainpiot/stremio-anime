@@ -234,6 +234,10 @@ async fn torbox_checks_readiness_and_rechecks_identity() {
             tb("POST /createtorrent", json!({"torrent_id":77})),
             tb(
                 "GET /mylist",
+                json!({"download_state":"checking","download_present":false,"files":null}),
+            ),
+            tb(
+                "GET /mylist",
                 json!({"download_state":"completed","download_present":false,"files":null}),
             ),
             info(json!([a, b])),
@@ -249,10 +253,12 @@ async fn torbox_checks_readiness_and_rechecks_identity() {
     assert_eq!(client.cache(magnet().hash()).await.unwrap(), Cache::Miss);
     assert_eq!(client.cache(magnet().hash()).await.unwrap(), Cache::Hit);
     let t = client.submit(magnet()).await.unwrap();
-    assert!(matches!(
-        t.inspect().await,
-        Ok(State::Pending(Pending::Processing))
-    ));
+    for _ in 0..2 {
+        assert!(matches!(
+            t.inspect().await,
+            Ok(State::Pending(Pending::Processing))
+        ));
+    }
     let State::Available(files) = t.inspect().await.unwrap() else {
         panic!()
     };
