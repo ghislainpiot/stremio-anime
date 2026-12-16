@@ -22,6 +22,8 @@ directory contains public inputs, both sets of predictions and JSON reports.
 For a run with multiple tasks, open `index.html` to switch between them.
 It is a single offline file. To combine saved JSON reports, run
 `target/debug/anime-benchmark bundle a.json b.json --html index.html`.
+To select a new output directory, pass `--output DIR` before the task.
+The parent directory must exist. The script refuses to reuse a directory.
 
 | Pack | Decision | Control | Example candidate |
 | --- | --- | --- | --- |
@@ -37,6 +39,28 @@ It passes a path or the episode number. The current episode matcher only
 recognizes SubsPlease names and has no season parameter. The search example
 models the alias rule and title sort. The other examples are simple
 comparisons. They do not measure a deployed application.
+
+## Check a change before merge
+
+Run the [offline checks](../scripts/check-benchmarks.sh) from the workspace root.
+
+```sh
+devenv shell -- scripts/check-benchmarks.sh
+```
+
+On pull requests, the [benchmark workflow](../.github/workflows/benchmarks.yml)
+tests the Python tools, checks source IDs across splits and rebuilds the search,
+file and ranking evaluation packs from the checked-in evidence. The rebuilt
+files must match byte for byte. The existing workspace tests check the
+scorer and validate all public packs, including the holdout, without
+scoring the holdout.
+
+On each push to `main`, the workflow also runs the public validation packs
+with `--profile 20`. Download `benchmark-validation-<commit SHA>` from
+that workflow run and open `index.html`. The artifact includes the
+predictions, measurements, dataset fingerprints and commit ID. The examples
+must give repeatable answers. Scores and timings have no pass thresholds.
+Private packs stay local.
 
 ## Test episodes from real requests
 
@@ -297,8 +321,7 @@ Check the packs together after an edit.
 
 ```sh
 target/debug/anime-benchmark validate benchmarks/{search,files,mapping,ranking,grouping}{,-validation,-holdout} benchmarks/streamline
-python3 -B benchmarks/check_sources.py
-python3 -B -m unittest discover -s benchmarks
+scripts/check-benchmarks.sh
 ```
 
 `validate` checks the selected packs for shared franchise keys, case IDs,

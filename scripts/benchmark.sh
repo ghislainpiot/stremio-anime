@@ -4,13 +4,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'Usage: scripts/benchmark.sh [--validation | --holdout] [--profile RUNS] [TASK [PROGRAM [ARG ...]]]' >&2
-    echo '       scripts/benchmark.sh [--profile RUNS] --pack DIRECTORY [PROGRAM [ARG ...]]' >&2
+    echo 'Usage: scripts/benchmark.sh [--validation | --holdout] [--profile RUNS] [--output DIR] [TASK [PROGRAM [ARG ...]]]' >&2
+    echo '       scripts/benchmark.sh [--profile RUNS] [--output DIR] --pack DIRECTORY [PROGRAM [ARG ...]]' >&2
     exit 2
 }
 
 split=
 directory=
+out=
 build=()
 mode=debug
 repeats=
@@ -23,6 +24,10 @@ while (( $# )); do
         --pack)
             [[ -z "$split$directory" && -n ${2:-} ]] || usage
             directory=$2
+            shift 2 ;;
+        --output)
+            [[ -z "$out" && -n ${2:-} ]] || usage
+            out=$2
             shift 2 ;;
         --profile)
             [[ ${2:-} =~ ^[1-9][0-9]*$ ]] || usage
@@ -53,9 +58,13 @@ cargo build --locked "${build[@]}" -p anime-benchmark --bin anime-benchmark --ex
 target=${CARGO_TARGET_DIR:-target}
 bench="$target/$mode/anime-benchmark"
 example="$target/$mode/examples/baseline"
-mkdir -p "$target/anime-benchmark"
 # Keep prior runs available for comparison if a new program exits early.
-out=$(mktemp -d "$target/anime-benchmark/run.XXXXXXXX")
+if [[ -n "$out" ]]; then
+    mkdir -m 700 -- "$out"
+else
+    mkdir -p "$target/anime-benchmark"
+    out=$(mktemp -d "$target/anime-benchmark/run.XXXXXXXX")
+fi
 echo "Saving predictions and reports in $out" >&2
 reports=()
 for task in "${tasks[@]}"; do
