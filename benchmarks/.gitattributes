@@ -1,0 +1,3 @@
+# The manifest and its checked assets are hashed as UTF-8 bytes.
+*.json text eol=lf
+*.jsonl text eol=lf

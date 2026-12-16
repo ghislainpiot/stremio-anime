@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "files",
+  "revision": 1,
+  "split": "validation",
+  "name": "files-validation",
+  "cases": 209,
+  "sha256": {
+    "inventories.jsonl": "95a9609b8e4d3f6c899253f76a133b95add89068055ce079118bcbb8dc9cf2e0",
+    "inputs.jsonl": "e2ec15e1a6a55e14704366bd9dc20d9b9a3a9b4e43bb3c5f449ca4e7bd36c234",
+    "judgments.jsonl": "4cdf36e9503e78b51922575c7d029396cd7f445a76d3ca815508f489837987d3"
+  }
+}

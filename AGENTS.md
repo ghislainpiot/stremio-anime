@@ -20,3 +20,4 @@ Keep this component list current.
 - `providers` covers anime catalogs, release feeds and verified file inventories.
 - `playback` covers anime file matching and Stremio stream choices.
 - `decisions` covers model choices, structured output, and live model checks.
+- `benchmark` covers the offline task packs, scorer, adapters, and reports.

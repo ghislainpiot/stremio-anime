@@ -12,6 +12,7 @@ or [install it natively](crates/stremio-anime/README.md#native-installation).
 - [anime-providers](crates/anime-providers/README.md) — read SubsPlease and Anime Tosho releases.
 - [anime-playback](crates/anime-playback/README.md) — match files to episodes and build stream choices.
 - [decisions](crates/decisions/README.md) — choose candidates and extract typed data with OpenRouter.
+- [anime-benchmark](benchmarks/README.md) — compare implementations on frozen anime metadata.
 
 ## Development
 
@@ -21,6 +22,12 @@ Run these commands from the repository root with devenv.
 devenv shell -- cargo test --workspace --all-features
 devenv shell -- prek run --all-files
 ```
+
+Run `devenv shell -- scripts/benchmark.sh` to generate offline HTML and
+JSON reports for all [benchmark tasks](benchmarks/README.md). Add a task
+such as `files` to run one. Use `--validation` for separate franchises
+and `--profile 20` for repeated measurements. The holdout requires
+`--holdout`.
 
 ## Container releases
 

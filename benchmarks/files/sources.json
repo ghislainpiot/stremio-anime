@@ -1,0 +1,240 @@
+{
+  "inventories": [
+    {
+      "inventory": "05412d1ec44f96b0",
+      "release": 687355,
+      "detail_date": "2026-12-13",
+      "detail_sha256": "189e20a79acf064ad36542429d007537c097a9ddbcfe7c772acda3a3f2c27d2d",
+      "metadata_sha256": "4a0c7a75f7e0e702bdf9b91ebf9830950c44aa69cc6a5773bb5226b4791b6d23"
+    },
+    {
+      "inventory": "0e44659be21289cf",
+      "release": 201207,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "95adb70317c7ab351330845b27560ad977a17d9a281e5a9c6c10a79cf55f25bd",
+      "metadata_sha256": "374acbbe63d732635dc6a872b518231276e2d30aaf7ef917cfaf5fb9e1eb28f0"
+    },
+    {
+      "inventory": "26eb95e87deb2907",
+      "release": 420614,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "dbad858169c38b7dd5ac58a7fdd84d05648ab97b8e4c7551f7ae78e62ef2acfb",
+      "metadata_sha256": "be6e376365ff057cf7c25dfb2576a5ff2382d59e5edc6ae354c34f724a938d5c"
+    },
+    {
+      "inventory": "3c4f23313930af77",
+      "release": 555383,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "0ce750661b981df9bcc5cf69c0b2b9a7e818201fc93458f7d6c9aaf487f439a8",
+      "metadata_sha256": "9df03e9b51da91d480dc885051894ae99785d90b29df8f0bea429a87419587d8"
+    },
+    {
+      "inventory": "538016513689b616",
+      "release": 609815,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "3077b58c1677bbdaa6ef05d6dd6abf246147aac750a94859d3b6e410128e381e",
+      "metadata_sha256": null
+    },
+    {
+      "inventory": "6ab4f047fb08c55b",
+      "release": 680184,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "8633e9aa4655b07c2cb8c7590dffac02370bff3f5838905df3d5d56d2969be13",
+      "metadata_sha256": "1a8630a86d0e279a435f445e0050bb55895e300638e62cf18267e3678a7ca179"
+    },
+    {
+      "inventory": "85d1fc417bdceb1d",
+      "release": 620735,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "14c8e93f40c56efdc5fabe6e5255489287c25c91fa29c05315f701e2ab74d188",
+      "metadata_sha256": "a3afa123ada9ebc07523fca1bbb19e9f4b8185fc1324873f385877c043928f5f"
+    },
+    {
+      "inventory": "8a6ac458c6d389ef",
+      "release": 325177,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "8f16daa8f89198e4d75c12bd1498c30e55d95bf41dc02536cca13f46033746b0",
+      "metadata_sha256": "683da99c2965dcf78e55606d1c085493d96cd3ba346e8d5230e6eee4b7017d5c"
+    },
+    {
+      "inventory": "8e94a5056421402e",
+      "release": 611667,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "f05fd6275d32048bc7c897a671578e3e8e4ba3c01beefd185ceb71d2a9d5795b",
+      "metadata_sha256": "d8a45743be3f4482a328ed1aa553021fcc20c3e1646b8e45472ce1e280b4d36c"
+    },
+    {
+      "inventory": "b3a6f54c5b5c5018",
+      "release": 682297,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "53e301f57b260bf974260b3ed172b390616501bbb72aca205152a13735bcda02",
+      "metadata_sha256": "fddd8acff9143217d64ac81cf587de4dbbc7347c74f4a78ea5ad1ad1fab8cbed"
+    },
+    {
+      "inventory": "bc81f75a58d9f43f",
+      "release": 706834,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "1c2f6c1eafe231a81210c91664cd65db95c49baeca7943a27d9cdc31ac60b601",
+      "metadata_sha256": "96d206308278c70157e295eecef9f5ee2de86d20a1c08b3936de23c9caaf682a"
+    },
+    {
+      "inventory": "bcfea44d27914b11",
+      "release": 696412,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "c8d62649a3d5cbc5b5f9677a1b32e4e4d5f2a8187addeb963d27bc80cb5d01a8",
+      "metadata_sha256": "d7052d3bbac4f633ad96e510d66d649fa07cae4a6dfb68c3e78fc4fb122afb77"
+    },
+    {
+      "inventory": "c45d6545636acb80",
+      "release": 448773,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "fea8f63b9a33ade4d4f54439497ca62a398983355105b858c3f2a5fec4f30bed",
+      "metadata_sha256": "61555b1fa28738e19474c48b94ccb72df1f02993c88bb6034eedbc83da354700"
+    },
+    {
+      "inventory": "ce2be28cbca52fce",
+      "release": 543974,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "443bf3d2c37cb6aeff312489346b0f91810571f6a0589cb59ea018c7a3ab8a06",
+      "metadata_sha256": "808923173e55e0fcaf6628072cb3880e621b5156403b75a4b37015f8540ea2f8"
+    },
+    {
+      "inventory": "d24061cf7eb54753",
+      "release": 195786,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "8f1ca684d1c932b218e64c95010159a13eb757725dd1fadf27178937969942d1",
+      "metadata_sha256": "0b7d75555ffb2678f8edaf76dcd4e3ea3b4cf124af57ae1410f3cff5868fc827"
+    },
+    {
+      "inventory": "dd9463d0ad0c5eca",
+      "release": 619131,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "80b661b2adaa290ccbc82863be199cb062af5e909e7c35a26a8b339611c6ebce",
+      "metadata_sha256": "0279471178a30f82898820b9094cef8312f0027c064d287ebd7d738b49930198"
+    },
+    {
+      "inventory": "dde429d2e6b3e7b2",
+      "release": 344418,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "6d78af50f18f808a58b2b56b423cbc93c4bf6c9b75ae6547b8ef608b979e7f7b",
+      "metadata_sha256": "57ab58394a2c5962d17a17fe42a0d3f32990331176acb0baa80e7efa00b7ccbb"
+    },
+    {
+      "inventory": "e48f2da00a281eb4",
+      "release": 567856,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "f18a46a4cb37ffadb56cc6ce828c8f4231626971ad0ad60d82d1abc7108f11c4",
+      "metadata_sha256": "7cc9508a0ad7be9d4809a35a3a64a42b4afb1dacbf0f249306cfa98a9fc24a73"
+    },
+    {
+      "inventory": "e7ba225d33876c26",
+      "release": 570501,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "6868ee8205ff83e51cb4572b5f6f66b78078eb71c99e55fc0906eae00083374f",
+      "metadata_sha256": "669efe3797a9cc363d3645afaa41b181d40f80efeffae5acef6d4cc799eef4b5"
+    },
+    {
+      "inventory": "f40c5f38985a0459",
+      "release": 264097,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "0119012fea89d37879bff37a34b8eba21e5a18f2babac9834d5a218a7fb69fce",
+      "metadata_sha256": "1a1653ca627120d330796090df21f7f6395cf1a050bae20d6378532bca7be2bb"
+    },
+    {
+      "inventory": "ff6fe75fe0435258",
+      "release": 337183,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "e8ad8e92c05cec27946bb6ab77ec1a7bce4c48cdfa13c51ebc1b3959c154dd09",
+      "metadata_sha256": "9bd246f5bf0fcddcfeaba7a3a24225aafbb2c4a8df93dda5059f3040df685c2d"
+    },
+    {
+      "inventory": "ffcef31f92b2117c",
+      "release": 242626,
+      "detail_date": "2026-12-14",
+      "detail_sha256": "f1d2d40ab8c464c4425227acc8851f6a49d6ba434fb1d56ffa78bd8247818574",
+      "metadata_sha256": "f2f9bb73a0508762568c993cc94103cac35777bbda7a9b9513b0b2e55416d60f"
+    }
+  ],
+  "guides": [
+    {
+      "anilist": 21,
+      "captured": "2026-12-14",
+      "sha256": "d22433d9ac0acc1f866a956436604000abe44a88d3f93e25e94ef7385bc1199e"
+    },
+    {
+      "anilist": 136,
+      "captured": "2026-12-14",
+      "sha256": "c04adc6b7ad3cdf184492c0df3bfd5ad34459154c5bfe809a9c5df39aa8c4272"
+    },
+    {
+      "anilist": 457,
+      "captured": "2026-12-14",
+      "sha256": "7a9a056d2b56309fe09f417c369be2fa4159eb24b0f0f2b10d44c65f4592caff"
+    },
+    {
+      "anilist": 4081,
+      "captured": "2026-12-14",
+      "sha256": "abef5baff8ab151cae7c8ff191e7e6c8959928b5eea9c2170dd6bf8c1a479c8a"
+    },
+    {
+      "anilist": 9919,
+      "captured": "2026-12-14",
+      "sha256": "98a771ab35ed41926d3159c72c406e991568dd4f8c2e6e68e3674f55d30d7f0c"
+    },
+    {
+      "anilist": 21355,
+      "captured": "2026-12-14",
+      "sha256": "b17d0bad6143a9b9a8bec136be04f1aca2a77463dfe20df004f9cd7e6d60382b"
+    },
+    {
+      "anilist": 21861,
+      "captured": "2026-12-14",
+      "sha256": "eac02b4f654b27bb6bfc1aaf07963cb2dd62cf7729fb4196fa7eb7c5eeb30864"
+    },
+    {
+      "anilist": 101922,
+      "captured": "2026-12-14",
+      "sha256": "23cada7b446c6ca41fb37241239b8805778e52df83ce270ab8dbc8a4107385bd"
+    },
+    {
+      "anilist": 105334,
+      "captured": "2026-12-14",
+      "sha256": "1e6125e29bf3818f22eab6f4d6c67dcf67cf19305858cfc2fe194cf934162930"
+    },
+    {
+      "anilist": 108632,
+      "captured": "2026-12-14",
+      "sha256": "137ad7908656b1d8d54117e8e782630aac123240d8d2d296f3d3f79d1c936914"
+    },
+    {
+      "anilist": 111762,
+      "captured": "2026-12-14",
+      "sha256": "b6007173a7e041adca35cc260f580e593203c364d36c2a565fb01b2f3dbc96d6"
+    },
+    {
+      "anilist": 119661,
+      "captured": "2026-12-14",
+      "sha256": "7477cc429b55c70e2940c2c49a82a88e94873d4fda55a5dcf4d8037d572428de"
+    },
+    {
+      "anilist": 129874,
+      "captured": "2026-12-14",
+      "sha256": "9272bcbf2b077501ca6462f0f57d2712ee478783ba7c8ef09e58b5b280e48369"
+    },
+    {
+      "anilist": 142329,
+      "captured": "2026-12-14",
+      "sha256": "fbc0a57027d699f530c7e7aef1b2b1514237d564ac7ca2cac1180711ae44accd"
+    },
+    {
+      "anilist": 154587,
+      "captured": "2026-12-13",
+      "sha256": "6882143d8671d7785563edbc39261df188468108e85bee44425dc161ed27a8cb"
+    },
+    {
+      "anilist": 182255,
+      "captured": "2026-12-14",
+      "sha256": "158c6ad0eaa8084af24697e3052070247d89b8a7ae194ad9c8a7f16fcb7694f2"
+    }
+  ]
+}

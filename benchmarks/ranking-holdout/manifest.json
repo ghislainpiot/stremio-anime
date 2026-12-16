@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task": "ranking",
+  "revision": 1,
+  "split": "holdout",
+  "name": "ranking-holdout",
+  "cases": 264,
+  "sha256": {
+    "inputs.jsonl": "10ccfbbfcb61a3b566a23696105270cc60d5003826ede20e394dcc8eb9fbfae7",
+    "judgments.jsonl": "d9adf0a2a166d2e220582bda4d2f5a4761666c6eecf9d587542df5b6c7269c6e"
+  }
+}

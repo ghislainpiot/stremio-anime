@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "grouping",
+  "revision": 1,
+  "split": "holdout",
+  "name": "grouping-holdout",
+  "cases": 45,
+  "attribution": "Adapted from manami-project/anime-offline-database 2026-27 (ODbL 1.0, DbCL 1.0, https://github.com/manami-project/anime-offline-database/blob/2026-27/LICENSE). Membership checks use Fribb/anime-lists at aeaaf9b5.",
+  "sha256": {
+    "inputs.jsonl": "0f12cf63f11ddae9bf0673fb661aa0aaccbfd021342d32a8c9c130df6f7d6418",
+    "judgments.jsonl": "d6880c1092262cf3afce6c2f9dc1827e1cadb3605f226db266d81c8695a98acc"
+  }
+}

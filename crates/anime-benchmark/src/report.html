@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Anime benchmark</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: var(--background, light-dark(#fff, #14161c));
+  --ink: var(--foreground, light-dark(#16212f, #e8ebf1));
+  --subtle: color-mix(in srgb, var(--ink) 70%, var(--paper));
+  --line: var(--border, color-mix(in srgb, var(--ink) 14%, var(--paper)));
+  --tint: color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --base: color-mix(in srgb, var(--ink) 44%, var(--paper));
+  --run: var(--chart-1, light-dark(#5057c9, #a0a4ff));
+  --good: var(--success, light-dark(#00705d, #5dd9b0));
+  --bad: var(--destructive, light-dark(#ae321e, #ff9986));
+  --mono: var(--font-mono, ui-monospace, monospace);
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; color: var(--ink); font: 14px/1.5 var(--font-sans, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+main { width: min(980px, calc(100% - 32px)); margin: 24px auto }
+h1, h2, p, dl, dd, pre { margin: 0 }
+h1 { font-size: 21px; letter-spacing: -.025em }
+h2 { font-size: 17px; letter-spacing: -.015em }
+small, .fine { color: var(--subtle); font-size: 12px }
+small { display: block; font-weight: 400 }
+button, select, input {
+  font: inherit; color: inherit; background: var(--paper); min-width: 0;
+  border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px;
+}
+button, select, summary { cursor: pointer }
+button[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+button:disabled { opacity: .55; cursor: default }
+button:hover:enabled, summary:hover { text-decoration: underline; text-underline-offset: 3px }
+:focus-visible { outline: 2px solid var(--ring, var(--run)); outline-offset: 2px }
+.improved { color: var(--good) }
+.regressed, .incomplete, .alert { color: var(--bad) }
+#context { font: 12px/1.6 var(--mono); color: var(--subtle) }
+#runs, .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center }
+#runs { margin: 12px 0; font-size: 13px }
+#runs div { flex: 1 1 230px; min-width: 0 }
+#runs b::before, th span::before {
+  content: ''; display: inline-block; width: 12px; height: 7px;
+  border-radius: 2px; background: var(--series); margin-right: 6px;
+}
+.baseline { --series: var(--base) }
+.candidate { --series: var(--run) }
+table { width: 100%; border-collapse: collapse; text-align: right }
+th, td { padding: 9px 4px; border-block: 1px solid var(--line); font-weight: 540 }
+th:first-child { text-align: left; padding-left: 0 }
+td:last-child, th:last-child { padding-right: 0; white-space: nowrap }
+thead th { color: var(--subtle); font-size: 12px }
+.plot { width: 26% }
+.track { height: 8px; margin: 4px 0; overflow: hidden; background: var(--tint); border-radius: 2px }
+.track i { display: block; background: var(--series); height: 8px }
+td:not(.plot) .track { display: none }
+#notes { margin: 7px 0 }
+#paired { margin: 10px 0; padding: 11px 14px; background: var(--tint); border-radius: 7px }
+#paired .row { gap: 4px 12px }
+#paired small { margin-top: 4px }
+#profile { border-top: 1px solid var(--line) }
+#profile summary span { margin-left: 6px; font-weight: 400 }
+#profile small { white-space: normal }
+#profile [colspan] { padding-bottom: 6px; font-size: 12px; color: var(--subtle) }
+#profile p { margin: 8px 0 }
+main > details > summary { font-weight: 600; font-size: 14px }
+#review { color: var(--run); font-weight: 540 }
+section { margin-top: 20px }
+#breakdown select { margin-bottom: 8px; max-width: 100% }
+#comparison button { border: 0; background: none; padding: 0; font: inherit; text-align: left;
+  color: var(--run); text-decoration: underline; text-underline-offset: 3px }
+#credit { margin: 12px 0; max-width: 85ch }
+#scope { margin-top: 6px }
+#tags { font-size: 13px; font-weight: 540 }
+footer { margin-top: 20px }
+#context, #scope { overflow-wrap: anywhere }
+.row { justify-content: space-between }
+#filters, #tasks { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; font-size: 13px }
+#filters button, #tasks button { padding: 5px 9px }
+#tasks:empty { display: none }
+#find { flex: 1 1 180px }
+#tags { max-width: 100% }
+#cases { margin: 12px 0; border-bottom: 1px solid var(--line) }
+#cases > details { border-top: 1px solid var(--line) }
+summary { padding: 11px 0; font-size: 13px }
+.record { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 8px; align-items: center; list-style: none }
+.record::-webkit-details-marker { display: none }
+.record::before {
+  content: ''; width: 6px; height: 6px; margin-left: 2px; transform: rotate(-45deg);
+  border: solid var(--subtle); border-width: 0 1.5px 1.5px 0;
+}
+details[open] > .record::before { transform: rotate(45deg) }
+.record > span:last-child { text-align: right; max-width: 300px }
+.record b { font-weight: 580 }
+dl { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 10px; font-size: 13px }
+dt { color: var(--subtle) }
+dd { white-space: pre-wrap }
+.inspect { margin-bottom: 12px; padding: 16px; background: var(--tint); border-radius: var(--radius, 10px) }
+.inspect summary { color: var(--subtle); padding-bottom: 0 }
+pre { margin-top: 8px; font: 12px/1.5 var(--mono); white-space: pre-wrap }
+#pager { display: flex; align-items: center; gap: 8px; justify-content: end }
+[hidden] { display: none !important }
+@media (max-width: 620px) {
+  main { margin-block: 12px; width: calc(100% - 24px) }
+  h1 { font-size: 18px }
+  table, .record { font-size: 13px }
+  th, td { padding: 7px 2px; font-size: 12px }
+  thead th, td small { font-size: 11px }
+  td { white-space: nowrap }
+  th span::before { width: 8px; margin-right: 3px }
+  .plot { display: none }
+  td:not(.plot) .track { display: block }
+  .record { grid-template-columns: 14px minmax(0,1fr); row-gap: 3px }
+  .record > span:last-child { text-align: left; max-width: none; grid-column: 2 }
+  .record > span:last-child small { display: inline; margin-left: 6px }
+  .record small { font-size: 11px }
+  dl { grid-template-columns: 1fr; gap: 3px }
+  dd { margin-bottom: 7px }
+  #tasks { gap: 4px }
+  #tasks button { flex: 1; font-size: 12px; padding-inline: 4px }
+}
+@media (pointer: coarse) { summary, input, button, select { min-height: 44px } }
+</style>
+</head>
+<body>
+<main>
+  <nav id="tasks" aria-label="Reports"></nav>
+  <header>
+    <p id="context"></p>
+    <div class="row">
+      <h1 id="title"></h1>
+      <div class="row">
+        <button type="button" id="review" hidden></button>
+        <select id="tags" aria-label="Filter metrics and cases by tag"><option value="">All tags</option></select>
+      </div>
+    </div>
+    <p id="scope" class="fine" role="status"></p>
+    <div id="runs"></div>
+  </header>
+  <table aria-label="Task metrics">
+    <thead><tr id="columns"><th scope="col">Metric</th><th class="plot" aria-hidden="true"></th></tr></thead>
+    <tbody id="metrics"></tbody>
+  </table>
+  <aside id="paired" aria-label="Paired franchise comparison for the whole pack" hidden></aside>
+  <p class="fine" id="notes"></p>
+  <details id="breakdown">
+    <summary>Compare all tags</summary>
+    <div class="row">
+      <select id="measure" aria-label="Metric for tag comparison"></select>
+      <span class="fine">Tags can overlap. Select one to inspect its cases.</span>
+    </div>
+    <table aria-label="Metric by tag">
+      <thead id="comparison-head"></thead>
+      <tbody id="comparison"></tbody>
+    </table>
+  </details>
+  <details id="profile" hidden>
+    <summary>Runtime and cost <span id="timing" class="fine"></span></summary>
+    <table aria-label="Whole-pack measurements">
+      <thead><tr><th>Process</th><th class="baseline"><span>Baseline</span></th><th class="candidate"><span>Candidate</span></th></tr></thead>
+      <tbody id="readings"></tbody>
+    </table>
+    <p class="fine">Wall time includes startup and any measurement wrapper. Times show the median (p50) and, with at least 20 observations, p95. Totals cover all runs. A dash means no measurement.</p>
+    <p id="system" class="fine"></p>
+  </details>
+  <section aria-labelledby="cases-title">
+    <div class="row">
+      <h2 id="cases-title" tabindex="-1">Cases</h2>
+      <span class="fine" id="range" role="status"></span>
+    </div>
+    <div id="filters" role="group" aria-label="Filter cases"></div>
+    <div class="row">
+      <input id="find" type="search" placeholder="Find a case, ID or outcome" aria-label="Find a case, ID or outcome">
+      <button type="button" id="clear">Reset</button>
+    </div>
+    <div id="cases"></div>
+    <nav id="pager" aria-label="Case pages">
+      <button type="button" id="prev">Previous</button>
+      <span id="page"></span>
+      <button type="button" id="next">Next</button>
+    </nav>
+  </section>
+  <footer class="fine"><p id="credit"></p><details><summary>Dataset details</summary><pre id="dataset"></pre></details></footer>
+</main>
+<script type="application/json" id="report">__REPORT_JSON__</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId('report').textContent);
+const reports = Array.isArray(data) ? data : [data];
+const emptyPage = document.querySelector('main').cloneNode(true);
+
+function display(index) {
+const {dataset, fingerprint, candidate, baseline, cases, paired, measurements, labels = {}} = reports[index];
+const runs = baseline ? ['baseline', 'candidate'] : ['candidate'];
+const tasks = new Map([
+  ['search', 'Catalog search'], ['files', 'File matching'], ['grouping', 'Catalog grouping'],
+  ['mapping', 'Episode mapping'], ['ranking', 'Release ranking']
+]);
+
+function add(parent, tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text != null) element.textContent = text;
+  if (cls) element.className = cls;
+  parent.append(element);
+  return element;
+}
+if (reports.length > 1) {
+  const sameSplit = reports.every(r => r.dataset.split === dataset.split);
+  reports.forEach(({dataset}, i) => {
+    const name = sameSplit ? dataset.name.replace(/-(validation|holdout)$/, '') : dataset.name;
+    const button = add(byId('tasks'), 'button', name.charAt(0).toUpperCase() + name.slice(1));
+    button.setAttribute('aria-pressed', String(i === index));
+    button.onclick = () => {
+      if (i === index) return;
+      document.querySelector('main').replaceWith(emptyPage.cloneNode(true));
+      display(i);
+      byId('tasks').children[i].focus({preventScroll: true});
+    };
+  });
+}
+const roleName = role => role === 'baseline' ? 'Baseline' : 'Candidate';
+const human = value => String(value).replaceAll('_', ' ');
+const counts = (n, noun, plural = noun + 's') => n + ' ' + (n === 1 ? noun : plural);
+const points = value => (value > 0 ? '+' : '') + (100 * value).toFixed(Math.abs(value) > 0 && Math.abs(value) < 0.001 ? 2 : 1) + ' pp';
+const title = tasks.get(dataset.task) ?? dataset.task;
+byId('title').textContent = title;
+byId('credit').textContent = dataset.attribution ?? '';
+byId('dataset').textContent = JSON.stringify({fingerprint, ...dataset, measurements}, null, 2);
+document.title = title + ' · ' + dataset.name;
+byId('context').textContent = [dataset.name, 'Revision ' + dataset.revision,
+  !dataset.name.endsWith('-' + dataset.split) && dataset.split, counts(cases.length, 'case'),
+  dataset.private && 'Private'].filter(Boolean).join('  /  ');
+for (const role of runs) {
+  const run = role === 'baseline' ? baseline : candidate;
+  const line = add(byId('runs'), 'div', null, role);
+  add(line, 'b', roleName(role) + ' · ' + run.name);
+  add(line, 'small').id = role + '-count';
+  add(add(byId('columns'), 'th', null, role), 'span', roleName(role));
+}
+if (baseline) add(byId('columns'), 'th', 'Change');
+
+if (paired) {
+  const {label, delta, wins, ties, losses, interval, resamples} = paired;
+  const n = wins + ties + losses;
+  const panel = byId('paired');
+  panel.hidden = false;
+  const row = add(panel, 'div', null, 'row');
+  const heading = add(row, 'b', label + '  ');
+  add(heading, 'span', points(delta), delta > 0 ? 'improved' : delta < 0 ? 'regressed' : '');
+  add(row, 'span', [counts(wins, 'win'), counts(ties, 'tie'), counts(losses, 'loss', 'losses')].join(' · '));
+  const scope = 'Whole pack · ' + counts(n, 'franchise') + ' · ';
+  const why = n < 20 ? 'fewer than 20 franchises' : wins + losses < 5 ?
+    'fewer than five franchises changed' : 'the change was identical across franchises';
+  add(panel, 'small', scope + (interval ?
+    '95% range ' + interval.map(points).join(' to ') + ' from ' + resamples.toLocaleString('en') +
+    ' paired draws of these franchises. This describes the sample only.' : 'No 95% range because ' + why + '.'));
+}
+
+if (measurements) {
+  const profiles = [measurements.baseline, measurements.candidate];
+  const duration = ns => ns < 1000 ? ns + ' ns' : ns < 1e6 ? (ns / 1e3).toFixed(2) + ' µs' :
+    ns < 1e9 ? (ns / 1e6).toFixed(2) + ' ms' : (ns / 1e9).toFixed(2) + ' s';
+  const body = byId('readings');
+  byId('profile').hidden = false;
+  byId('timing').textContent = 'Whole pack · ' + counts(profiles[0].wall.n, 'run') +
+    ' each · Median wall time ' + profiles.map(p => duration(p.wall.p50_ns)).join(' → ');
+  const revision = measurements.revision.replace(/^([a-f0-9]{12})[a-f0-9]{28}/, '$1');
+  byId('system').textContent = [measurements.cpu, measurements.system, 'Revision ' + revision].join(' · ');
+  function reading(label, key, format) {
+    if (profiles.every(p => p[key] == null)) return;
+    const row = add(body, 'tr');
+    add(row, 'th', label).scope = 'row';
+    for (const p of profiles) {
+      const v = p[key];
+      const cell = add(row, 'td');
+      if (v == null) cell.textContent = '—';
+      else if (format) cell.textContent = format(v);
+      else {
+        cell.textContent = duration(v.p50_ns);
+        add(cell, 'small', (v.p95_ns == null ? '' : 'p95 ' + duration(v.p95_ns) + ' · ') + 'n=' + v.n);
+      }
+    }
+  }
+  reading('Wall time', 'wall');
+  reading('Peak RSS', 'peak_rss_bytes', v => (v / 1048576).toFixed(1) + ' MiB');
+  const adapterRows = [
+    ['Setup', 'setup'], ['First case', 'first'], ['Later cases', 'later'],
+    ['Total provider requests', 'provider_requests', String],
+    ['Total model calls', 'model_calls', String],
+    ['Total cost (USD)', 'cost_microusd', v => (v / 1e6).toLocaleString('en', {maximumFractionDigits: 6})],
+  ];
+  if (adapterRows.some(([,key]) => profiles.some(p => p[key] != null))) {
+    add(add(body, 'tr'), 'th', 'Reported by adapters').colSpan = 3;
+    for (const args of adapterRows) reading(...args);
+  }
+}
+
+function metricCell(row, plot, metric, role) {
+  const {unit, numerator, denominator, value} = metric;
+  const rank = unit === 'rank';
+  const cell = add(row, 'td', value == null ? '—' : rank ? value.toFixed(3) : (100 * value).toFixed(1) + '%');
+  add(cell, 'small', rank ? counts(denominator, 'case') : unit === 'macro' ? counts(denominator, 'franchise') : numerator + ' / ' + denominator);
+  const track = add(plot, 'div', null, 'track ' + role);
+  if (value != null) add(track, 'i').style.width = 100 * value + '%';
+  cell.append(track.cloneNode(true));
+}
+function showMetrics(tag) {
+  const subset = tag ? cases.filter(c => c.expected.tags.includes(tag)) : cases;
+  const metrics = run => tag ? run.by_tag[tag] : run.metrics;
+  byId('scope').textContent = tag ? tag + ' · ' + counts(subset.length, 'case') : '';
+  const review = byId('review');
+  review.hidden = true;
+  for (const [key, noun, plural] of [['Errors', 'error'], ['New violations', 'new violation'],
+    ['Regressed', 'regression'], ['Violations', 'violation'], ['Below target', 'case below target', 'cases below target']]) {
+    const test = tests.get(key);
+    const n = test && subset.filter(test).length;
+    if (n) {
+      review.hidden = false;
+      review.textContent = 'Review ' + counts(n, noun, plural);
+      review.onclick = () => {
+        find.value = '';
+        active = key;
+        update();
+        byId('cases-title').focus();
+      };
+      break;
+    }
+  }
+  for (const role of runs) {
+    const violations = subset.filter(c => c[role].violation).length;
+    const errors = subset.filter(c => c[role].error).length;
+    const summary = byId(role + '-count');
+    summary.textContent = counts(violations, 'violation') + ' · ' + counts(errors, 'error') +
+      (errors ? ' · Incomplete' : '');
+    summary.classList.toggle('alert', errors > 0);
+  }
+  byId('metrics').replaceChildren();
+  for (const [index, metric] of metrics(candidate).entries()) {
+    metricRow('metrics', metric, baseline && metrics(baseline)[index]);
+  }
+}
+
+function metricRow(table, metric, before, tag) {
+  const row = add(byId(table), 'tr');
+  const heading = add(row, 'th');
+  heading.scope = 'row';
+  if (tag) {
+    add(heading, 'button', tag).onclick = () => {
+      tags.value = tag;
+      find.value = '';
+      tags.onchange();
+      byId('breakdown').open = false;
+      byId('cases-title').focus();
+    };
+  } else {
+    heading.textContent = metric.label + (metric.higher_is_better ? '\u00a0↑' : '\u00a0↓');
+  }
+  const plot = add(row, 'td', null, 'plot');
+  plot.setAttribute('aria-hidden', 'true');
+  if (before) metricCell(row, plot, before, 'baseline');
+  metricCell(row, plot, metric, 'candidate');
+  if (!before) return;
+  const cell = add(row, 'td', '—');
+  if (before.value == null || metric.value == null) return;
+  const change = metric.value - before.value;
+  const rank = metric.unit === 'rank';
+  cell.textContent = rank ? (change > 0 ? '+' : '') + change.toFixed(3) : points(change);
+  if (change) cell.className = (change > 0) === metric.higher_is_better ? 'improved' : 'regressed';
+}
+
+const measure = byId('measure');
+const columns = byId('columns').cloneNode(true);
+columns.removeAttribute('id');
+columns.firstElementChild.textContent = 'Tag';
+byId('comparison-head').append(columns);
+for (const [index, m] of candidate.metrics.entries()) {
+  if (m.value != null || baseline?.metrics[index].value != null) {
+    measure.add(new Option(m.label + (m.higher_is_better ? ' ↑' : ' ↓'), index));
+  }
+}
+function compareTags() {
+  const index = Number(measure.value);
+  const rows = Object.entries(candidate.by_tag).map(([tag, metrics]) => ({
+    tag, current: metrics[index], previous: baseline?.by_tag[tag][index],
+  }));
+  const direction = candidate.metrics[index].higher_is_better ? 1 : -1;
+  rows.sort((a, b) => a.current.value == null ? Number(b.current.value != null) :
+    b.current.value == null ? -1 : direction * (a.current.value - b.current.value));
+  byId('comparison').replaceChildren();
+  for (const {tag, current, previous} of rows) {
+    if (current.value != null || previous?.value != null) metricRow('comparison', current, previous, tag);
+  }
+}
+byId('breakdown').hidden = measure.length === 0 || Object.keys(candidate.by_tag).length < 2;
+byId('breakdown').ontoggle = measure.onchange = compareTags;
+const notes = byId('notes');
+if (dataset.task === 'search') add(notes, 'span', 'These queries come from metadata. Target share counts only direct matches. A reviewed related page is permitted after a hit. Both shares include all results, even those for absent titles. ');
+if (dataset.task === 'ranking') add(notes, 'span', 'These scores test the specified policy. They cannot predict viewer preferences. Both releases in a preferred pair must appear in order. Missing pairs lose credit. Ties do not count. ');
+if (dataset.task === 'files') add(notes, 'span', 'Choose the episode tag to separate episode matching from known paths. The evidence covers filenames and inventories only. ');
+if (dataset.task === 'mapping') add(notes, 'span', cases.every(c => c.expected.expected === 'pick')
+  ? 'All episodes have a verified match. This pack cannot test rejection. '
+  : 'A correct rejection means the episode is absent from the supplied guides. Air dates alone can be misleading. ');
+if (dataset.task === 'grouping') add(notes, 'span', 'One incorrect group costs the franchise its exact partition. Merging separate works is a violation. ');
+add(notes, 'span', '↑ Higher is better. ↓ Lower is better. A dash means no denominator.' +
+  (baseline ? ' Rate changes use percentage points (pp).' : '') + ' Tags filter scores and cases. Case filters affect only the list.');
+
+function caseTitle({input, expected, id}) {
+  const target = input.target;
+  if (input.query) return input.query;
+  if (target?.path) return target.path;
+  if (target?.episode != null) {
+    const season = target.season == null ? '' : 'Season ' + target.season + ' · ';
+    return expected.group + ' · ' + season + 'Episode ' + target.episode;
+  }
+  if (input.episode) {
+    const e = input.episode;
+    return e.show + ' · S' + e.season + ' E' + e.number + ' · ' + e.air_date;
+  }
+  if (input.policy) {
+    const p = input.policy;
+    return [expected.group, 'Prefer ' + p.prefer, p.max_bytes.toLocaleString('en') + ' bytes max',
+      p.audio && 'Audio ' + p.audio].filter(Boolean).join(' · ');
+  }
+  return expected.group || id;
+}
+
+function inspect(c) {
+  const panel = document.createElement('div');
+  panel.className = 'inspect';
+  const data = add(panel, 'dl');
+  function field(key, value, cls) {
+    if (value == null || value === '') return;
+    add(data, 'dt', key);
+    add(data, 'dd', value, cls);
+  }
+  const local = new Map();
+  for (const file of c.input.files ?? []) local.set(file.id, file.path);
+  for (const entry of c.input.entries ?? []) {
+    local.set(entry.id, [entry.title, entry.year, entry.format].filter(Boolean).join(' · '));
+  }
+  for (const e of c.input.candidates ?? []) {
+    local.set(e.id, [e.show, 'Episode ' + e.number, e.air_date ?? 'Unknown date'].join(' · '));
+  }
+  for (const r of c.input.releases ?? []) {
+    const details = [r.bytes.toLocaleString('en') + ' bytes', r.height ? r.height + ' px' : 'Unknown height',
+      r.audio?.join(', ') || 'Unknown audio', c.expected.forbidden.includes(r.id) && 'Forbidden'];
+    local.set(r.id, details.filter(Boolean).join(' · '));
+  }
+  const name = id => local.get(id) ?? (Object.hasOwn(labels, id) ? labels[id] : id);
+  const groupNames = groups => groups.map(group => group.map(name).join(' + ')).join('\n');
+  const expected = c.expected;
+  field('Case ID', c.id);
+  field('Group', expected.group);
+  field('Tags', expected.tags?.join(' · '));
+  field('Input', caseTitle(c));
+  field('Type', c.input.type);
+  if (expected.groups) field('Expected', groupNames(expected.groups));
+  else if (expected.tiers?.length) field('Best to last', expected.tiers.map((tier, index) =>
+    tier.map(id => (index + 1) + '. ' + name(id)).join('\n')).join('\n'));
+  else if (expected.acceptable?.length) field('Acceptable', expected.acceptable.map(name).join('\n'));
+  else if (expected.expected) field('Expected', human(expected.expected));
+  else if (dataset.task === 'search') field('Expected', 'No match');
+  else if (dataset.task === 'ranking') field('Expected', 'Empty list');
+  if (expected.related?.length) field('Allowed after a hit', expected.related.map(name).join('\n'));
+  if (expected.forbidden?.length) field('Excluded', expected.forbidden.map(name).join('\n'));
+  field('Reason', expected.reason);
+  for (const role of runs) {
+    const result = c[role], prediction = result.prediction;
+    let answer = result.error ?? prediction?.error;
+    if (prediction?.ranked) answer = prediction.ranked.map((id, i) => (i + 1) + '. ' + name(id)).join('\n') || 'Empty list';
+    else if (prediction?.groups) answer = groupNames(prediction.groups) || 'No groups';
+    else if (prediction?.item != null) answer = name(prediction.item);
+    else if (prediction?.outcome) answer = human(prediction.outcome);
+    field(roleName(role), [result.outcome, answer].filter(Boolean).join('\n'), result.violation || result.error ? 'alert' : '');
+  }
+  const raw = add(panel, 'details');
+  add(raw, 'summary', 'View input, judgment and results as JSON');
+  raw.addEventListener('toggle', () => add(raw, 'pre', JSON.stringify(c, null, 2)), {once: true});
+  return panel;
+}
+
+const pageSize = 10;
+function priority(c) {
+  if (c.change === 'incomplete' || c.candidate.error) return 0;
+  if (c.candidate.violation) return 1;
+  if (c.change === 'regressed') return 2;
+  return c.candidate.optimal ? 4 : 3;
+}
+cases.sort((a,b) => priority(a) - priority(b));
+let page = 0;
+let filtered = cases;
+function draw() {
+  const start = page * pageSize;
+  const list = byId('cases');
+  list.replaceChildren();
+  for (const c of filtered.slice(start, start + pageSize)) {
+    const item = add(list, 'details');
+    const summary = add(item, 'summary', null, 'record');
+    const info = add(summary, 'span');
+    add(info, 'b', caseTitle(c));
+    add(info, 'small', [c.input.query && c.expected.group, c.id, ...c.expected.tags].filter(Boolean).join(' · '));
+    const result = add(summary, 'span');
+    const outcome = runs.map(role => c[role].outcome).join(' → ');
+    add(result, 'b', outcome, c.candidate.violation || c.candidate.error ? 'alert' : '');
+    if (c.change) add(result, 'small', human(c.change), c.change);
+    item.addEventListener('toggle', () => item.append(inspect(c)), {once: true});
+  }
+  if (!filtered.length) add(list, 'p', 'No cases match these filters.');
+  const end = Math.min(start + pageSize, filtered.length);
+  byId('range').textContent = filtered.length ? (start + 1) + '–' + end + ' of ' + filtered.length : '0 cases';
+  byId('pager').hidden = filtered.length <= pageSize;
+  byId('page').textContent = (page + 1) + ' / ' + Math.ceil(filtered.length / pageSize);
+  byId('prev').disabled = page === 0;
+  byId('next').disabled = end >= filtered.length;
+}
+
+const tags = byId('tags'), find = byId('find'), filters = byId('filters');
+const values = Object.keys(candidate.by_tag).sort();
+for (const tag of values) tags.add(new Option(tag, tag));
+tags.hidden = !values.length;
+const tests = new Map([['All', () => true]]);
+if (baseline) {
+  for (const key of ['improved', 'regressed', 'unchanged', 'incomplete']) {
+    tests.set(key[0].toUpperCase() + key.slice(1), c => c.change === key);
+  }
+  tests.set('New violations', c => c.candidate.violation && !c.baseline.violation && !c.baseline.error);
+}
+tests.set('Violations', c => c.candidate.violation);
+tests.set('Below target', c => !c.candidate.optimal && !c.candidate.error);
+tests.set('Errors', c => runs.some(role => c[role].error));
+let active = 'All';
+function update() {
+  const query = find.value.trim().toLowerCase();
+  const matches = cases.filter(c => {
+    if (tags.value && !c.expected.tags?.includes(tags.value)) return false;
+    if (!query) return true;
+    return [caseTitle(c), c.id, c.expected.group, c.expected.reason, ...runs.map(role => c[role].outcome)]
+      .join(' ').toLowerCase().includes(query);
+  });
+  for (const button of filters.children) {
+    const key = button.dataset.filter;
+    button.textContent = key + ' ' + matches.filter(tests.get(key)).length;
+    button.setAttribute('aria-pressed', key === active);
+  }
+  filtered = matches.filter(tests.get(active));
+  page = 0;
+  draw();
+}
+for (const [key, test] of tests) {
+  if (key !== 'All' && !cases.some(test)) continue;
+  const button = add(filters, 'button');
+  button.dataset.filter = key;
+  button.onclick = () => { active = key; update(); };
+}
+byId('clear').onclick = () => { active = 'All'; tags.value = ''; find.value = ''; showMetrics(''); update(); };
+function changePage(step) {
+  page += step;
+  draw();
+  byId('cases-title').focus();
+}
+byId('prev').onclick = () => changePage(-1);
+byId('next').onclick = () => changePage(1);
+tags.onchange = () => { active = 'All'; showMetrics(tags.value); update(); };
+find.oninput = update;
+showMetrics('');
+update();
+}
+display(0);
+</script>
+</body>
+</html>

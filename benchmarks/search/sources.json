@@ -1,0 +1,79 @@
+{
+  "catalog": {
+    "url": "https://subsplease.org/shows/",
+    "observed_utc": "2026-12-13T22:57:24Z",
+    "sha256": "579e7e96cd9cfb651e9fcba006054630595ddadb12e9426d4cbb9f920db5eed5"
+  },
+  "tv_arc": {
+    "url": "https://subsplease.org/api/?f=show&tz=UTC&sid=266",
+    "observed_utc": "2026-12-13T22:57:24Z",
+    "sha256": "844f22b84c572d2cb648d6d30f0408c6be19fbfef83c2db1d5885eb69ba63f3e"
+  },
+  "streamline": {
+    "commit": "36a475e1584d2e66410e70d491216de5eb3422e8",
+    "path": "benchmarks/catalog/evidence.json",
+    "curated_on": "2026-10-10",
+    "sha256": "789f83f01ea0fa745c133a9b1f036f5984e0500e1c635b96e1bb84091ebaca54"
+  },
+  "anilist": {
+    "url": "https://graphql.anilist.co/",
+    "observed_utc": "2026-12-14T08:02:19Z",
+    "sha256": "e44eee74ad57f5774a96e3ff8cf73de9bc0dbc1f95b3fbcb14bec943c692c27d",
+    "post": {
+      "query": "query($ids:[Int]){Page(perPage:50){media(id_in:$ids,type:ANIME,sort:ID){id format startDate{year} title{romaji english native} synonyms}}}",
+      "variables": {
+        "ids": [
+          1,
+          19,
+          30,
+          43,
+          164,
+          199,
+          1535,
+          9253,
+          10165,
+          20996,
+          98314,
+          98478,
+          109287,
+          111762,
+          113415,
+          113717,
+          113936,
+          114340,
+          116566,
+          124080,
+          125367,
+          126546,
+          127230,
+          129193,
+          130298,
+          131573,
+          137312,
+          137822,
+          139587,
+          140596,
+          140960,
+          141785,
+          143270,
+          150672,
+          151807,
+          151970,
+          153152,
+          153452,
+          153518,
+          154965,
+          155908,
+          158928,
+          158931,
+          163132,
+          163144,
+          171018,
+          171627,
+          176246,
+          182255
+        ]
+      }
+    }
+  }
+}

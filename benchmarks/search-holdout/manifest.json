@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task": "search",
+  "revision": 1,
+  "split": "holdout",
+  "name": "search-holdout",
+  "cases": 311,
+  "attribution": "Titles from AniList (https://anilist.co/). Pages from SubsPlease (https://subsplease.org/shows/). Adapted from Anime Offline Database 2026-27 (https://github.com/manami-project/anime-offline-database/blob/2026-27/LICENSE), ODbL 1.0 and DbCL 1.0.",
+  "limit": 50,
+  "catalog": "search",
+  "sha256": {
+    "catalog.jsonl": "dff6ed73c8379a84deed5dd3bcafbc87dbcb9fea5e838b6cb1a4c769c738a66a",
+    "inputs.jsonl": "bbda3af0c0bf67138e44bf3c0dde6caf3ba757c4c600b975f36c9c1ed9b8f591",
+    "judgments.jsonl": "bce5abf73b11be18939260b052eda59ef4e26d462579ff275855e126e16af5cd"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "task": "search",
+  "revision": 1,
+  "split": "validation",
+  "name": "search-validation",
+  "cases": 616,
+  "attribution": "Titles from AniList (https://anilist.co/). Pages from SubsPlease (https://subsplease.org/shows/). Adapted from Anime Offline Database 2026-27 (https://github.com/manami-project/anime-offline-database/blob/2026-27/LICENSE), ODbL 1.0 and DbCL 1.0.",
+  "limit": 50,
+  "catalog": "search",
+  "sha256": {
+    "catalog.jsonl": "dff6ed73c8379a84deed5dd3bcafbc87dbcb9fea5e838b6cb1a4c769c738a66a",
+    "inputs.jsonl": "3bdb2e28c032f67742f465700a74871f2a1917e3da43a96b206cf30a40703db6",
+    "judgments.jsonl": "dc9186dbd3166556715ae300e89ccbc45acbc2541e36da56ef772a3ec31f8e93"
+  }
+}

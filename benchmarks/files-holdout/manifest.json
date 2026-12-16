@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "files",
+  "revision": 1,
+  "split": "holdout",
+  "name": "files-holdout",
+  "cases": 194,
+  "sha256": {
+    "inventories.jsonl": "4b7fc8d17d1857019d534755cc55e9140eb47c0046fa1a582e789955303eb458",
+    "inputs.jsonl": "f261f68d3c4f2cfea612fede67b626909d60095d9a5fdd08362cbe7cb71fc0c1",
+    "judgments.jsonl": "d6eaeafcaf6f7ccb6b3a7145700674b3b415c7654d9e3ad406ed36e57fde7998"
+  }
+}

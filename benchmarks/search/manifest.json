@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task": "search",
+  "revision": 2,
+  "split": "development",
+  "name": "search",
+  "cases": 221,
+  "limit": 50,
+  "sha256": {
+    "catalog.jsonl": "dff6ed73c8379a84deed5dd3bcafbc87dbcb9fea5e838b6cb1a4c769c738a66a",
+    "inputs.jsonl": "a52b82833807a0ceca312768b4f5f7a3276e0113de57ee317c52b852f7b20405",
+    "judgments.jsonl": "aeb0b8c47669bbe184dbee65b93af7d7426f4b09dc16cbbfb4edd4a441048b99"
+  }
+}

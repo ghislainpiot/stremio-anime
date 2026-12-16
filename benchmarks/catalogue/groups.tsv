@@ -1,0 +1,136 @@
+split	group	groups
+validation	andersen-monogatari	5098 7779
+validation	sidonia-no-kishi	19775,20762 99730
+holdout	last-exile	97,10336 21469
+validation	mekakucity-actors	20541 21793
+validation	trinity-seven	20631,21064 21874 103631
+holdout	seitokai-yakuindomo	8675,10119,20448,20826 113692
+validation	slam-dunk	170 1764 1861 2498 2499
+validation	sacred-seven	10156 11635
+holdout	boku-to-roboko	150117 166249
+validation	magical-taruruuto-kun	5274 105194
+validation	frame-arms-girl	97874 105907
+holdout	senpai-wa-otokonoko	163133 182158
+validation	ginga-tokkyuu-milky-subway	189069 204949
+validation	koutetsujou-no-kabaneri	21196 97918
+holdout	shima-shima-tora-no-shimajirou	9768 18943 20550 131642 131641 116801
+validation	wakaokami-wa-shougakusei	101277 101478
+validation	kobayashi-san-chi-no-maid-dragon	21776,107717 181839
+holdout	chuunibyou-demo-koi-ga-shitai	14741,18671 19021 98762
+validation	zegapain	878 21766 168998
+validation	aria-the-animation	477,962,2563,3297,21043 117556 130558
+holdout	otome-game-no-hametsu	104647,120209,136829 139359
+validation	tenkuu-no-escaflowne	182 393
+validation	galactic-patrol-lensman	2769 2770
+holdout	hana-no-ko-lunlun	2230 9264
+validation	gurazeni	98479,102974
+validation	kyoukai-no-rinne	20953,21357,97670
+holdout	shinkon-gattai-godannar	1103,1104
+validation	gakusen-toshi-asterisk	21131,21390
+validation	akazukin-chacha	103,367
+holdout	yoru-wa-neko-to-issho	148042,160088,175137
+validation	rinne-no-lagrange	11227,12281,13727
+validation	spy-kyoushitsu	146323,163542
+holdout	tentai-senshi-sunred	5005,6582
+validation	kami-no-tou	115230,153406
+validation	saiunkoku-monogatari	957,1914
+holdout	seijo-no-maryoku-wa-bannou-desu	123802,146206
+validation	shy	155389,171748
+validation	gakkatsu	13139,17147
+holdout	megami-no-cafe-terrace	154412,166477
+validation	wind-breaker	163270,178680
+validation	ai-yori-aoshi	53,394
+holdout	moonlight-mile-1st-season	1941,2929
+validation	yofukashi-no-uta	141391,175914
+validation	tsuki-ga-michibiku-isekai-douchuu	125206,139518
+holdout	hangyakusei-million-arthur	101359,104071
+validation	log-horizon	17265,20671,114862
+validation	kamierabi	162984,172199
+holdout	haitai-nanafa	15043,17727
+validation	classicaloid	21250,98546
+validation	tokyo-ghoul	20605,20850,100240,102351
+holdout	kimi-ni-todoke	6045,9656,168872
+validation	starmyu	21118,21759,97820,103847,100280
+validation	girls-bravo	241,487
+holdout	100-man-no-inochi	116242,127366
+validation	12-sai	21609,21839
+validation	ao-no-orchestra	147369,170018
+holdout	hikari-no-ou	125869,162842
+validation	classroom-of-the-elite	98659,145545,146066,180745
+validation	shadows-house	125038,139093
+holdout	megaton-kyuu-musashi	87502,142541
+validation	jigokuraku	128893,166613
+validation	massugu-ni-ikou	1617,3182
+holdout	arifureta-shokugyou-de-sekai-saikyou	100668,112323,154473
+validation	radiant	101024,108040
+validation	shinigami-bocchan-to-kuro-maid	129277,139435,169584
+holdout	hoozuki-no-reitetsu	20431,98438,100852
+validation	medalist	165171,189275
+validation	jaku-chara-tomozaki-kun	112443,143866
+holdout	golden-kamuy	99699,102977,110355,142343,166521
+validation	kamonohashi-ron-no-kindan-suiri	158926,172355
+validation	ring-ni-kakero-1	23,1771,7793,10346
+holdout	3d-kanojo	100526,102882
+validation	sentai-daishikkaku	158417,178781
+validation	dorohedoro	105228,173172
+holdout	ooi-tonbo	164440,178729
+validation	nanami-chan	749,4314,4316
+validation	ishura	161476,176234
+holdout	gyakuten-saiban	21360,101313
+validation	kanojo-mo-kanojo	126192,154692
+validation	no-guns-life	108478,112803
+holdout	yozakura-san-chi-no-daisakusen	158898,182578
+validation	jidou-hanbaiki	153360,169440,198939
+validation	hiiro-no-kakera	12461,14645,16928
+holdout	kakumeiki-valvrave	16668,18295
+validation	gunparade	266 858
+validation	warau-salesman	3077 98239
+holdout	toji-no-miko	98747,114030 105387
+validation	magi	14513,18115 20609,21394
+validation	chuuka-ichiban	110 107666,114304
+holdout	tetsujin-28	2686 4208 2337
+validation	rozen-maiden	64,65,1719 18041
+validation	houshin-engi	1108 99727
+holdout	sengoku-basara	5355,6634,20612 101470
+validation	working	6956,10521,20819 21764
+validation	genshiken	240,1813,2508,18465,19159 669,1591
+holdout	gunma	101042 202419
+validation	mahoujin-guruguru	331,332 98144
+validation	bikkuriman	3909 163364
+holdout	yozakura-quartet	4548 8457,18497,18499
+validation	amagami	8676,11235 97730
+validation	barakamon	20722 21626
+holdout	gokinjo-monogatari	852 322
+validation	raideen	2128 2127 1693
+validation	black-rock-shooter	11285 139303
+holdout	yu-gi-oh	550 481 482 3972 10015,15489 20552 142842
+validation	cosprayers	112 275 964
+validation	outlaw-star	400 1226
+holdout	muteking	5833 109745
+validation	orphen	1017,1018 101367,117085,155068,163417
+validation	garo	20753 21277 99796
+holdout	aria-aa	8630 20991
+validation	grisaia	17729,21005,21006 145740
+validation	onegai-teacher	195 196 11433
+holdout	kimengumi	714 200556
+validation	luck-and-logic	21482 21738
+validation	hanako-kun	108463,170892,189326 159074,170893
+holdout	bartender	1589 155890
+validation	junjou-romantica	3092,4814,13767,20796 8063,9926,11123
+validation	major	627,558,1842,3226,5028,7655,9890,11917 100306,112302
+holdout	white-album	4720,6165 18245
+validation	shoot	1327 141775
+validation	rurouni-kenshin	45,44,401 142877,171637
+holdout	mai-hime	98 99,1609,3268
+validation	phantasy-star	21264 108358
+validation	cobra	2451 4646,5031,5032
+holdout	machine-robo	3676 3098
+validation	jigoku-sensei-nube	2012 179678,191967
+validation	initial-d	185,186,822,18,15059,19613 143327,171642,185753
+holdout	boogiepop	369 101283
+validation	shining	2031 12367
+validation	tylor	569 99055
+holdout	sailor-moon	530,740,532,1239,996 14751,21462
+validation	tokyo-mew-mew	687 117196,154876
+validation	tiger-and-bunny	9941,117197 101318
+holdout	futakoi	125 126

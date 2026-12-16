@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "mapping",
+  "revision": 1,
+  "split": "holdout",
+  "name": "mapping-holdout",
+  "cases": 118,
+  "attribution": "Adapted from TVmaze (https://www.tvmaze.com/api#licensing), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), and AniZip.",
+  "sha256": {
+    "inputs.jsonl": "77b112b36cabf20b99f75fc1b9947765031c2820e4a880092230df6cd89da0aa",
+    "judgments.jsonl": "eea93b294f876ecf1920bd4b189ae94fac927b276f61908751cb90a73d9ec90d"
+  }
+}

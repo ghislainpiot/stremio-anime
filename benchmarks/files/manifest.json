@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "files",
+  "name": "files",
+  "revision": 1,
+  "split": "development",
+  "cases": 174,
+  "sha256": {
+    "inventories.jsonl": "18a3ab4159bac166fd7577868796c72bfabaf02ec3d18abd1bdedac12170611a",
+    "inputs.jsonl": "dc9763a685e1d50cc868bacc09e1483001b894dfd9697cca5f8ac0a800dbc225",
+    "judgments.jsonl": "0564c650d8f8507c195539371207c4ba432511ddc54047165329216176b4139a"
+  }
+}

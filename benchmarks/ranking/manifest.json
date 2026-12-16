@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "name": "ranking",
+  "task": "ranking",
+  "revision": 2,
+  "split": "development",
+  "cases": 40,
+  "sha256": {
+    "inputs.jsonl": "3d29dc34f802df06bea968d23674575e139aced282360a4f88c687208dc2bdaa",
+    "judgments.jsonl": "6985ec44ab2abd562bc92d5710027e58042d165b2b2e4dd82186c6bde8251716"
+  }
+}

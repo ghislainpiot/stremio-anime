@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "name": "mapping",
+  "task": "mapping",
+  "revision": 1,
+  "split": "development",
+  "attribution": "Adapted from TVmaze (https://www.tvmaze.com/api#licensing), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), and AniZip.",
+  "cases": 33,
+  "sha256": {
+    "inputs.jsonl": "5569fe7dd11b8a6955f6f18006390f59bb78ec6ae4bcf6eecec7ea34a637f406",
+    "judgments.jsonl": "fcbcfb7408df39c646dd96a10abc8e6e498b538ec789bc85e008a794f0c06306"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "grouping",
+  "revision": 1,
+  "split": "validation",
+  "name": "grouping-validation",
+  "cases": 90,
+  "attribution": "Adapted from manami-project/anime-offline-database 2026-27 (ODbL 1.0, DbCL 1.0, https://github.com/manami-project/anime-offline-database/blob/2026-27/LICENSE). Membership checks use Fribb/anime-lists at aeaaf9b5.",
+  "sha256": {
+    "inputs.jsonl": "0f2693b575a76f16e915016bbd967a7b4e2480b3c31794f458a71bb7c842c484",
+    "judgments.jsonl": "c7873315b7b723f3d3ba23ce7b8b8050128df2063366e4f9f1d1e3487eaf80b8"
+  }
+}

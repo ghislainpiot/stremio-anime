@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "task": "mapping",
+  "revision": 1,
+  "split": "validation",
+  "name": "mapping-validation",
+  "cases": 113,
+  "attribution": "Adapted from TVmaze (https://www.tvmaze.com/api#licensing), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), and AniZip.",
+  "sha256": {
+    "inputs.jsonl": "b5784fe1fafa2d34144395aedf2dbc6357dc9630dcc60c3721c7dee4419c3aae",
+    "judgments.jsonl": "d149e35e6ada7ae8f233934a8a5d6f938161402af320863871c925f1e592ec46"
+  }
+}

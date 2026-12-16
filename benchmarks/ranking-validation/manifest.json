@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task": "ranking",
+  "revision": 1,
+  "split": "validation",
+  "name": "ranking-validation",
+  "cases": 262,
+  "sha256": {
+    "inputs.jsonl": "af99140dc07935429ebb782d6c3aecef8cd2a0b48b53182415517b956eeeaa38",
+    "judgments.jsonl": "c04eeaa92182c8f3d22bd90f6635e5af5b973a48e017e117f41c2cb4389180d0"
+  }
+}

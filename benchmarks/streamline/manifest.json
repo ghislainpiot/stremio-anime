@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "task": "search",
+  "revision": 1,
+  "split": "regression",
+  "name": "streamline",
+  "cases": 143,
+  "limit": 50,
+  "sha256": {
+    "catalog.jsonl": "7c9f5797650226593c6b6a4ba75d1fbd6d57fb94821e7f623fce5b437ed44e4b",
+    "inputs.jsonl": "55585e8da121f21a8cc21b7ffc55dbf360304e7296387ac66f03a58305ae875f",
+    "judgments.jsonl": "5b2c3097ba43a72daf088f09f23ea7ddea41ad0f9e32cc781a5a3d68c2e39f17"
+  }
+}

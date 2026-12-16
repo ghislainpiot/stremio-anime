@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "task": "grouping",
+  "revision": 1,
+  "split": "regression",
+  "name": "grouping",
+  "cases": 20,
+  "sha256": {
+    "inputs.jsonl": "b4f39caaad1a9fd55ec7edf0c3042edc42cfd084ac59ae6187e49bdc5412cdbb",
+    "judgments.jsonl": "88d735694d994b282170308635c7fc9f77f9c461e6d1be73ff8e35b5af010cf7"
+  }
+}
