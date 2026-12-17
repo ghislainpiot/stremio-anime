@@ -72,15 +72,15 @@ without leading zeros. Sort requests and candidate lists by opaque ID.
 
 ## Rebuild a pack
 
-The [builder](build.py) uses the Python 3.10+ standard library. Run it
-from the repository root. Select an empty output directory. To download
+Run the [builder](../../crates/benchmark-data/src/episodes.rs) from the
+repository root. Select an empty output directory. To download
 the public metadata, use a separate cache outside the repository.
 
 ```sh
 cache=$(mktemp -d)
 out=$(mktemp -d)
-python3 benchmarks/guides/build.py validation "$cache" "$out" --fetch
-target/debug/anime-benchmark validate "$out/mapping-validation"
+cargo run --locked -p benchmark-data -- guides validation "$cache" "$out" --fetch
+cargo run --locked -p anime-benchmark -- validate "$out/mapping-validation"
 ```
 
 Omit `--fetch` to rebuild from captured responses without network access.

@@ -45,16 +45,16 @@ bench=target/debug/anime-benchmark
 
 The source is `benchmarks/catalog/golden.json` (schema 1, version 1,
 curated 2026-10-10) at Streamline commit
-`36a475e1584d2e66410e70d491216de5eb3422e8`. The [importer](../import_streamline.py)
+`36a475e1584d2e66410e70d491216de5eb3422e8`. The [importer](../../crates/benchmark-data/src/streamline.rs)
 checks both source digests and reproduces this pack and the
-[grouping pack](../grouping/README.md). It uses the Python 3 standard
-library. No sibling checkout is needed to run the benchmark.
+[grouping pack](../grouping/README.md). No sibling checkout is needed
+to run the benchmark.
 
 From the workspace root, write to a new directory and check the files.
 
 ```sh
 out=$(mktemp -d)
-python3 benchmarks/import_streamline.py ~/stremio-streamline/benchmarks/catalog "$out/replay"
+cargo run --locked -p benchmark-data -- import-streamline ~/stremio-streamline/benchmarks/catalog "$out/replay"
 for pack in streamline grouping; do
   for file in "$out/replay/$pack/"*; do
     cmp "benchmarks/$pack/${file##*/}" "$file" || exit 1

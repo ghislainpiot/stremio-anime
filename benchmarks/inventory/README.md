@@ -8,19 +8,21 @@ The sets have separate franchises. They are not a random sample of viewers.
 
 ## Rebuild offline
 
-Run these commands from the repository root with Python 3.11 or later.
-The scripts rebuild each pack in a temporary directory and compare the
+Run these commands from the repository root in a development shell.
+The tool rebuilds each pack in a temporary directory. It compares the
 five generated files byte for byte. No model or service runs.
 
 ```sh
-python3 -B benchmarks/inventory/build.py validation
-python3 -B benchmarks/inventory/build.py holdout
-target/debug/anime-benchmark validate benchmarks/files benchmarks/files-validation benchmarks/files-holdout
+cargo run --locked -p benchmark-data -- files validation
+cargo run --locked -p benchmark-data -- files holdout
+cargo run --locked -p anime-benchmark -- validate \
+  benchmarks/files benchmarks/files-validation benchmarks/files-holdout
 ```
 
-[build.py](build.py) reads the frozen inventories and source records. The
-[validation](validation.py) and [holdout](holdout.py) reviews specify the
-target and evidence for each decision. Each path fragment must identify
+[The builder](../../crates/benchmark-data/src/inventory/mod.rs) reads the
+frozen inventories and source records. The [validation](validation.jsonl)
+and [holdout](holdout.jsonl) reviews specify the target and evidence for
+each decision. Each path fragment must identify
 exactly one file. A pick needs one matching video. Ambiguity needs at
 least two distinct videos. A known episode absence has a witness in a
 second release of that franchise. Review the whole batch to rule out
@@ -38,7 +40,8 @@ identify the same season 1 episode. The reviewed titles are in
 Each source record gives the Anime Tosho release ID, AniDB, AniList and
 MyAnimeList IDs, capture date and SHA-256 digests. The IDs refer to the
 work assigned to the batch by the feed. A batch can also contain sequels.
-The [capture tool](capture.py) checks that the [AniZip guide](https://api.ani.zip/mappings?mal_id=47917)
+The [capture tool](../../crates/benchmark-data/src/inventory/capture.rs)
+checks that the [AniZip guide](https://api.ani.zip/mappings?mal_id=47917)
 and the [Anime Tosho detail](https://feed.animetosho.net/json?show=torrent&id=408442)
 refer to the same AniDB ID. It accepts only public HTTPS metadata from
 the Anime Tosho storage host.
@@ -57,7 +60,7 @@ Only metadata was accessed.
 1. Reserve the franchise across all tasks. Inspect the public feed for a
    complete inventory that tests a useful distinction. Keep a new release
    of an existing franchise in its assigned split.
-2. Use Python with `bencoder` 0.2.0 and curl. The example fetches one
+2. Run the Rust capture tool. The example fetches one
    existing validation release by MyAnimeList ID and release ID. Use a
    new release ID for an addition. Run one capture process at a time.
    It spaces requests by at least 1.5 seconds. Keep the JSONL outside
@@ -65,8 +68,7 @@ Only metadata was accessed.
 
 ```sh
 out=$(mktemp -d)
-nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [ p.bencoder ])' \
-  -c python3 -B benchmarks/inventory/capture.py --fetch 47917 408442 > "$out/captures.jsonl"
+cargo run --locked -p benchmark-data -- capture --fetch 47917 408442 > "$out/captures.jsonl"
 ```
 
 3. To check a local archive instead, replace `--fetch` with
@@ -74,17 +76,29 @@ nix shell --impure --expr 'with import <nixpkgs> {}; python3.withPackages (p: [ 
    `release-<release>.json` and `meta-<release>.bencode`. Preserve the
    original UTC modification date of the detail file. Live feed fields
    can change. Inspect the differences before accepting a new digest.
-4. Read every directory, sidecar and extra. Add cases to the corresponding
-   review file. Use `episodes` with one label for a pick or two or more
-   distinct labels for ambiguity. Pass `source` for an absent episode or
-   path. Use `titles_at` for an independent title check. Use `path` to
-   copy a full path or basename directly from the metadata.
+4. Read every directory, sidecar and extra. Add one JSON line per release
+   to the review file. Each row has a `release`, a franchise `group`,
+   optional space-separated `tags` and a list of `requests`. Choose a
+   `kind` for each request.
+
+   - `episodes` uses `numbers`, optional `season`, `markers` and a `reason`.
+     Use one marker for a pick and multiple distinct markers for ambiguity.
+     The builder replaces `{n}` with the episode number and `{n:02}` with
+     the same number padded to at least two digits.
+   - `titles` checks the guide titles at `numbers` against the filenames.
+     Use `label` to override the default `S01E{n:02}`.
+   - `path` uses a unique `marker` to select the full path. Set `basename`
+     to true to omit the folder.
+
+   For an absent episode or path, set `source` to the release ID of a
+   second batch in the same franchise that contains the requested file.
 5. Write a new revision under the temporary directory. Compare the files
    with the previous revision. Check all splits together before replacing
    any pack. Keep raw responses, links and account data out of the pack.
 
 ```sh
-python3 -B benchmarks/inventory/build.py validation --revision 2 \
+cargo run --locked -p benchmark-data -- files validation --revision 2 \
   --captures "$out/captures.jsonl" --output "$out"
-target/debug/anime-benchmark validate benchmarks/files "$out/files-validation" benchmarks/files-holdout
+cargo run --locked -p anime-benchmark -- validate \
+  benchmarks/files "$out/files-validation" benchmarks/files-holdout
 ```

@@ -22,7 +22,7 @@ also omit the original card IDs, list order and IMDb crosswalks.
 
 The judgments reproduce the hand-curated memberships in Streamline's
 `golden.json`, with a note for each franchise. The metadata comes from
-its `evidence.json`. Use the [importer](../import_streamline.py) to
+its `evidence.json`. Use the [importer](../../crates/benchmark-data/src/streamline.rs) to
 verify both sources. This task tests grouping within curated sets.
 It does not measure whether a system can retrieve the right set from a
 complete catalog.
@@ -58,7 +58,7 @@ split assignments fixed for this revision.
 
 ## Rebuild the evaluation packs
 
-Use Python 3.11 or later. The [builder](../catalogue/grouping.py) checks
+The [Rust builder](../../crates/benchmark-data/src/catalog.rs) checks
 both file digests, the memberships and the component boundaries. The
 commands below also check source identities across all tasks.
 
@@ -66,8 +66,8 @@ commands below also check source identities across all tasks.
 out=$(mktemp -d)
 curl -fL https://github.com/manami-project/anime-offline-database/releases/download/2026-27/anime-offline-database.jsonl -o "$out/db.jsonl"
 curl -fL https://raw.githubusercontent.com/Fribb/anime-lists/aeaaf9b5b1647be4aa20541b669c017d127d22a8/anime-list-full.json -o "$out/map.json"
-python3 -B benchmarks/catalogue/grouping.py "$out/db.jsonl" "$out/map.json" "$out"
-python3 -B benchmarks/check_sources.py --database "$out/db.jsonl" --mapping "$out/map.json"
+cargo run --locked -p benchmark-data -- grouping "$out/db.jsonl" "$out/map.json" "$out"
+cargo run --locked -p benchmark-data -- check --database "$out/db.jsonl" --mapping "$out/map.json"
 ```
 
 The adapted database is available under

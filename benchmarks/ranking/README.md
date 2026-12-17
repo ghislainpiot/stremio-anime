@@ -100,7 +100,7 @@ with common episodes, different file sizes and different levels of track
 evidence. One policy sets a 2 GB cap and alternates size and resolution.
 The second rotates among five conditions. These include Japanese or
 English track requirements, a lower cap and an exact byte boundary.
-Caps are in decimal bytes. The [builder](../inventory/ranking.py) specifies
+Caps are in decimal bytes. The [builder](../../crates/benchmark-data/src/inventory/ranking.rs) specifies
 the rotation. The rules are fixed before testing any program.
 
 These scores measure compliance with a declared preference policy.
@@ -114,7 +114,7 @@ Use the checked-in [validation](../ranking-validation/sources.jsonl) and
 
 ```sh
 out=$(mktemp -d)
-python3 -B benchmarks/inventory/ranking.py "$out"
+cargo run --locked -p benchmark-data -- ranking "$out"
 for pack in ranking-validation ranking-holdout
 do
     for file in inputs.jsonl judgments.jsonl manifest.json
@@ -132,8 +132,7 @@ a marker. The builder verifies the byte lengths and uses only the matched
 file's MediaInfo for height and audio. It ignores commentary tracks.
 German, Spanish and Portuguese use `de`, `es` and `pt`.
 
-For a source audit, install the [capture dependencies](../inventory/README.md#add-a-batch)
-and add `--archive DIR` to the command. Use `release-<id>.json` and
+For a source audit, add `--archive DIR` to the command. Use `release-<id>.json` and
 `meta-<id>.bencode` for each batch. Use `--fetch` to check the live
 metadata instead. A changed upstream response fails the digest check.
 Inspect the differences before updating a pack. No media is required.

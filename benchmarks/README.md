@@ -49,7 +49,7 @@ devenv shell -- scripts/check-benchmarks.sh
 ```
 
 On pull requests, the [benchmark workflow](../.github/workflows/benchmarks.yml)
-tests the Python tools, checks source IDs across splits and rebuilds the search,
+tests both Rust tools, checks source IDs across splits and rebuilds the search,
 file and ranking evaluation packs from the checked-in evidence. The rebuilt
 files must match byte for byte. The existing workspace tests check the
 scorer and validate all public packs, including the holdout, without
@@ -61,6 +61,31 @@ that workflow run and open `index.html`. The artifact includes the
 predictions, measurements, dataset fingerprints and commit ID. The examples
 must give repeatable answers. Scores and timings have no pass thresholds.
 Private packs stay local.
+
+## Prepare datasets
+
+Use the [benchmark-data CLI](../crates/benchmark-data/src/main.rs) from
+the workspace root. The scorer and profiler run without this tool.
+
+```sh
+devenv shell -- cargo run --locked -p benchmark-data -- --help
+devenv shell -- cargo run --locked -p benchmark-data -- check
+```
+
+| Command | Purpose |
+| --- | --- |
+| `check` | Audit split identities and reproduce six public packs offline. |
+| `search`, `audit-search`, `capture-search` | [Build, audit or collect catalog evidence](catalogue/search.md). |
+| `import-streamline` | [Import the historical controls](streamline/README.md#reproduce-the-pack). |
+| `grouping` | [Check and build franchise groups](grouping/README.md#rebuild-the-evaluation-packs). |
+| `guides` | [Verify seasonal episode mappings](guides/README.md#rebuild-a-pack). |
+| `files`, `capture` | [Rebuild file requests or verify batch metadata](inventory/README.md). |
+| `ranking` | [Generate policy cases](ranking/README.md#rebuild-the-evaluation-packs). |
+| `traffic` | [Select distinct episodes for a private pack](traffic/README.md). |
+
+Only `capture-search` and commands with `--fetch` request metadata from
+providers. The other commands use local files. Keep raw responses and
+private inputs outside Git.
 
 ## Test episodes from real requests
 
@@ -168,7 +193,8 @@ The unprofiled examples use the debug build.
 devenv shell -- scripts/benchmark.sh --validation --profile 20 files
 ```
 
-The [profiler](measure.py) alternates which program runs first. It starts
+The [Rust profiler](../crates/anime-benchmark/src/report/profile.rs)
+alternates which program runs first. It starts
 one process at a time and checks for the same answers on every run.
 Response order and group order can change. Rank order must stay the
 same. It keeps the first predictions, raw samples
@@ -205,6 +231,12 @@ The example below describes three decisions.
 Use `score --measurements FILE` with the two saved prediction files to
 rebuild a profiled report. The scorer checks the dataset fingerprint and
 the SHA-256 digest of each prediction file before attaching measurements.
+
+To profile two programs directly, export the inputs to `PREFIX.inputs.jsonl`.
+Run `anime-benchmark profile PREFIX 20 -- ./before -- ./after`. Place any
+program arguments after that program's name. The second `--` separates
+the two commands. The profiler saves the predictions, samples and
+measurements beside the input file.
 
 ## JSON Lines protocol
 
@@ -330,7 +362,7 @@ The three page lookup sets share the same background catalog. A manifest
 can name a sibling search pack in `catalog`. Each manifest still binds
 the digest of the catalog it reads.
 
-The [source audit](check_sources.py) checks the upstream work, show and
+The [source audit](../crates/benchmark-data/src/evidence.rs) checks the upstream work, show and
 batch IDs and metadata digests. For additional checks of direct relations
 and external IDs, use the [two pinned databases](grouping/README.md#rebuild-the-evaluation-packs).
 A crossover can connect unrelated series. Review family keys separately.

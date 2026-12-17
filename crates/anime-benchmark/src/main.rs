@@ -9,8 +9,10 @@ use dataset::Dataset;
 use report::{Measurements, Profile, Report};
 use score::Run;
 use std::{
+    ffi::OsString,
     fs::{self, File},
     io::{self, BufReader},
+    num::NonZeroUsize,
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -24,6 +26,14 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Run both adapters from PREFIX.inputs.jsonl in alternating order.
+    Profile {
+        prefix: PathBuf,
+        repeats: NonZeroUsize,
+        /// Supply the two program argument lists separated by --.
+        #[arg(last = true, required = true, value_name = "BASELINE ... -- CANDIDATE")]
+        commands: Vec<OsString>,
+    },
     /// Check packs offline and detect overlap across the supplied splits.
     Validate {
         #[arg(required = true)]
@@ -96,6 +106,13 @@ fn predictions(pack: &Dataset, path: &Path, measured: Option<&Profile>) -> Resul
 
 fn run(cli: Cli) -> Result<ExitCode> {
     match cli.command {
+        Command::Profile {
+            prefix,
+            repeats,
+            commands,
+        } => {
+            report::profile::run(&prefix, repeats, &commands)?;
+        }
         Command::Validate { packs } => {
             let mut splits = dataset::Splits::default();
             for path in packs {

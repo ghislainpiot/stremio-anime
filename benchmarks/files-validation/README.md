@@ -11,7 +11,7 @@ at S04E14. A separate full-season batch supplies evidence that S04E13
 exists outside the partial release. Some credit videos have identical
 basenames across seasons. Their folders resolve the ambiguity.
 
-See the [reviewed requests](../inventory/validation.py),
+See the [reviewed requests](../inventory/validation.jsonl),
 [source records](sources.json) and [rebuild instructions](../inventory/README.md).
 The requests are constructed from real metadata. Their frequency does
 not represent traffic. Keep every franchise in this split, including

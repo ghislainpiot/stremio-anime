@@ -29,6 +29,10 @@ such as `files` to run one. Use `--validation` for separate franchises
 and `--profile 20` for repeated measurements. The holdout requires
 `--holdout`.
 
+The Rust tools split scoring and profiling (`anime-benchmark`) from
+dataset preparation (`benchmark-data`). Run
+`devenv shell -- scripts/check-benchmarks.sh` to check the frozen packs.
+
 ## Container releases
 
 `devenv build outputs.addon` builds the server. `devenv build outputs.image`

@@ -86,7 +86,7 @@ for task in "${tasks[@]}"; do
     "$bench" inputs "$source_dir" > "$prefix.inputs.jsonl"
     measurements=()
     if [[ -n "$repeats" ]]; then
-        python3 -B benchmarks/measure.py "$prefix" "$repeats" "${reference[@]}" -- "${candidate[@]}"
+        "$bench" profile "$prefix" "$repeats" -- "${reference[@]}" -- "${candidate[@]}"
         measurements=(--measurements "$prefix.measurements.json")
     else
         "${reference[@]}" < "$prefix.inputs.jsonl" > "$prefix.reference.jsonl"

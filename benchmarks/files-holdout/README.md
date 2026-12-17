@@ -11,7 +11,7 @@ inputs to the candidate. Keep the reports, sources and judgments out of
 tuning. This is a public, franchise-separated holdout. Anyone with access
 to this repository can read its answers.
 
-The [reviewed requests](../inventory/holdout.py) and
+The [reviewed requests](../inventory/holdout.jsonl) and
 [source records](sources.json) support an [offline rebuild](../inventory/README.md).
 The sample tests selected file conventions. It cannot estimate request
 frequency or confirm video contents.

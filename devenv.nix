@@ -5,8 +5,8 @@
     revision = config.env.IMAGE_REVISION or null;
   };
 
-  # The benchmark capture and measurement tools use Python outside the add-on.
-  packages = [ pkgs.python3 pkgs.time ];
+  # The benchmark profiler uses GNU time to measure peak resident memory.
+  packages = [ pkgs.time ];
 
   languages.rust = {
     enable = true;

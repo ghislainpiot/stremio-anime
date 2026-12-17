@@ -12,8 +12,8 @@ difficult cases.
 
 ## Build a private pack
 
-Use Python 3.11 or later. Run the commands from the workspace root in a
-development shell. Keep the logs, cache, pack and reports private. The
+Run the commands from the workspace root in a development shell.
+Keep the logs, cache, pack and reports private. The
 inputs contain show names and episode numbers. Even the file names in
 the cache can identify shows.
 
@@ -34,7 +34,8 @@ the cache can identify shows.
    Pass older rotations through `gzip -cdf` first if necessary.
 
    ```bash
-   python3 -B benchmarks/traffic/build.py \
+   cargo build --locked -p benchmark-data
+   target/debug/benchmark-data traffic \
      "$private/db.jsonl" "$private/map.json" "$private/cache" "$private/mapping-traffic" \
      --journal <(journalctl --no-pager -u stremio-streamline.service -o cat \
        --grep='stream_lookup_completed|playback_lookup_started|playback_ready') \
@@ -59,7 +60,7 @@ the cache can identify shows.
 
 ## Selection and evidence
 
-The [log reader](streamline.py) selects `GET /stream/series/<id>.json`
+The [log reader](../../crates/benchmark-data/src/traffic.rs) selects `GET /stream/series/<id>.json`
 requests at the proxy. Require a service completion with the same decoded
 video ID, UTC second and response status. This keeps direct calls out of
 the sample. Empty responses and server errors remain eligible. Collapse
@@ -67,7 +68,7 @@ all requests for the same series, season and episode before lookup.
 The audit includes separate counts for playback probes (`HEAD`) and
 fetches (`GET`). These counts cannot establish viewer preferences.
 
-The [builder](build.py) uses only IMDb series IDs with positive season
+The builder uses only IMDb series IDs with positive season
 and episode numbers. Native requests already use local numbering.
 Resolve the series through the pinned Fribb crosswalk. Exclude validation
 and holdout works, their aliases and direct relations before fetching

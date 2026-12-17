@@ -9,8 +9,8 @@ The source has no user search logs.
 
 ## Rebuild offline
 
-Use Python 3.11 or later with the standard library. Run from the project
-root. [The builder](search.py) reads [the reviewed works](works.jsonl)
+Run from the project root. [The builder](../../crates/benchmark-data/src/search/mod.rs)
+reads [the reviewed works](works.jsonl)
 and the frozen index. It writes two new directories. Keep the answers
 and review files out of the candidate input.
 
@@ -23,7 +23,7 @@ Streamline control retains its original card assignments.
 
 ```sh
 out=$(mktemp -d)
-python3 -B benchmarks/catalogue/search.py "$out"
+cargo run --locked -p benchmark-data -- search "$out"
 for pack in search-validation search-holdout
 do
     for file in inputs.jsonl judgments.jsonl manifest.json
@@ -40,7 +40,8 @@ SHA-256 over the UTF-8 bytes of `search`, a line feed and the query.
 ## Select the works
 
 1. Load [Anime Offline Database 2026-27](https://github.com/manami-project/anime-offline-database/releases/tag/2026-27)
-   with [aod.py](aod.py). Connect each `relatedAnime` URL to its record in
+   with the [database reader](../../crates/benchmark-data/src/catalog.rs).
+   Connect each `relatedAnime` URL to its record in
    either direction. Keep paths through records without AniList IDs.
    The lowest AniList ID identifies each connected component. This
    conservative rule can put unrelated works in the same component.
@@ -56,7 +57,7 @@ SHA-256 over the UTF-8 bytes of `search`, a line feed and the query.
    a matching name or slug, a matching poster number and compatible
    dates. Draw 36 apparent absences from 2020 onward and 36 from earlier
    years. Exclude components with a catalog name or poster match. Check
-   every known spelling against all labels and slugs. The [audit](audit_search.py)
+   every known spelling against all labels and slugs. The [audit](../../crates/benchmark-data/src/search/audit.rs)
    gives the exact filters for duration, script, names and dates.
 5. Within each draw, sort by SHA-256 of `search-2026-v1`, a line feed and
    the decimal AniList ID. Keep the first work per unused component.
@@ -121,16 +122,16 @@ Run this command with a private capture directory to check the hashes,
 draw, group assignments, titles, IDs and page evidence.
 
 ```sh
-python3 -B benchmarks/catalogue/audit_search.py "$capture"
+cargo run --locked -p benchmark-data -- audit-search "$capture"
 ```
 
-For a new review, [capture_search.py](capture_search.py) repeats the
+For a new review, [capture-search](../../crates/benchmark-data/src/search/capture.rs) repeats the
 35 recorded requests and the 38 release metadata checks at two-second
 intervals. It writes to a new directory and discards download metadata.
 
 ```sh
 capture=$(mktemp -d)/sources
-python3 -B benchmarks/catalogue/capture_search.py "$capture"
+cargo run --locked -p benchmark-data -- capture-search "$capture"
 ```
 
 Live responses can change. The audit rejects changed captures. Recheck

@@ -1,3 +1,5 @@
+pub(crate) mod profile;
+
 use crate::{
     dataset::{Case, Dataset, Manifest},
     score::{Evaluation, Run},
@@ -31,12 +33,19 @@ pub(crate) struct Measurements {
 pub(crate) struct Profile {
     pub prediction_sha256: String,
     wall: Distribution,
+    #[serde(skip_serializing_if = "Option::is_none")]
     peak_rss_bytes: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     setup: Option<Distribution>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     first: Option<Distribution>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     later: Option<Distribution>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     provider_requests: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     model_calls: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     cost_microusd: Option<u64>,
 }
 
